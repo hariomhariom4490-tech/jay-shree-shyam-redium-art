@@ -14,3 +14,29 @@ android {
         versionName '1.0'
     }
 }
+
+
+// Create the app launcher icon from the same Baba Shyam image used on the website.
+tasks.register('generateLauncherIcons') {
+    doLast {
+        def source = new URL('https://raw.githubusercontent.com/hariomhariom4490-tech/jay-shree-shyam-redium-art/main/baba-shyam.jpg').openStream()
+        def original
+        try { original = javax.imageio.ImageIO.read(source) } finally { source.close() }
+        if (original == null) throw new GradleException('Could not read Baba Shyam website image')
+        int side = Math.min(original.width, original.height)
+        int x = (original.width - side) / 2
+        int y = (original.height - side) / 2
+        def sizes = [mdpi:48, hdpi:72, xhdpi:96, xxhdpi:144, xxxhdpi:192]
+        sizes.each { density, size ->
+            def dir = file("src/main/res/mipmap-${density}")
+            dir.mkdirs()
+            def icon = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def g = icon.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            g.drawImage(original, 0, 0, size, size, x, y, x + side, y + side, null)
+            g.dispose()
+            javax.imageio.ImageIO.write(icon, 'png', new File(dir, 'ic_launcher.png'))
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'generateLauncherIcons' }
