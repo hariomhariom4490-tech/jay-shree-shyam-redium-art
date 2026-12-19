@@ -77,7 +77,6 @@ onAuthStateChanged(auth,user=>{
      card.append(media);
     } else { add("फोटो", "फोटो लिंक उपलब्ध नहीं है"); }
     add("स्थिति",d.status||"New");
-    add("स्थिति",d.status||"New");
     const btn=document.createElement("button");btn.type="button";btn.textContent=d.status==="Contacted"?"Contacted":"Mark as Contacted";
     btn.onclick=async()=>{btn.disabled=true;try{await updateDoc(doc(db,"jewellery_orders",item.id),{status:"Contacted"});btn.textContent="Contacted"}catch(e){btn.disabled=false;alert("स्थिति अपडेट नहीं हुई। Firestore rules जाँचें।")}};
     card.append(btn);host.append(card);
