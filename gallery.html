@@ -1,39 +1,92 @@
-<!DOCTYPE html>
-<html lang="hi">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>गैलरी</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery | Jay Shree Shyam Radium Art</title>
 <style>
- body{font-family:sans-serif;margin:0;background:#fff8e7}
- header{background:#c62828;color:#fff;padding:14px;text-align:center}
- a.back{color:#fff}
- #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
- #grid img,#grid video{width:100%;border-radius:8px}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#100803;color:#fff}header{background:linear-gradient(120deg,#5a2600,#170900);color:#ffe3a0;padding:14px;text-align:center;border-bottom:2px solid #d99b27}a.back{color:#ffe3a0}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.product{min-width:0;padding:8px;border:1px solid #80551c;border-radius:12px;background:#211208}.product img,.product video{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#000}.buy{width:100%;margin-top:8px;padding:11px;border:0;border-radius:8px;background:#f4bd43;color:#261300;font-weight:bold;font-size:16px}.empty{grid-column:1/-1;text-align:center;padding:25px;color:#ffe3a0}.modal{display:none;position:fixed;inset:0;background:#000d;z-index:5;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}.dialog{width:min(100%,420px);max-height:92vh;overflow:auto;background:#1b0e06;border:1px solid #e4ad36;border-radius:16px;padding:16px}.dialog input,.dialog textarea{display:block;width:100%;margin:7px 0 12px;padding:12px;border:1px solid #9b7540;border-radius:8px;font-size:16px}.dialog label{color:#ffe0a0;font-weight:bold}.dialog button{padding:12px;border:0;border-radius:8px;font-weight:bold}.submit{width:100%;background:#f4bd43;color:#261300}.cancel{background:#45301e;color:#fff;margin-top:8px;width:100%}#status{line-height:1.5;color:#ffe3a0}
 </style>
 </head>
 <body>
-<header><a class="back" href="index.html">← वापस</a> <h2 id="title"></h2></header>
+<header><a class="back" href="index.html">← Home</a><h2 id="title"></h2></header>
 <div id="grid"></div>
-<script>
- const CLOUD_NAME = "ehga8tvw";
- const cat = new URLSearchParams(location.search).get("cat") || "other";
- const names = { car: "कार स्टिकर", bike: "बाइक स्टिकर", other: "दूसरे स्टिकर", jewellery: "Imitation Jewellery" };
- document.getElementById("title").textContent = names[cat];
- const grid = document.getElementById("grid");
- async function load(type) {
-   const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${type}/list/${cat}.json`);
-   if (!r.ok) return;
-   const data = await r.json();
-   for (const it of data.resources) {
-     const el = document.createElement(type === "video" ? "video" : "img");
-     el.src = `https://res.cloudinary.com/${CLOUD_NAME}/${type}/upload/v${it.version}/${it.public_id}.${it.format}`;
-     if (type === "video") el.controls = true;
-     grid.appendChild(el);
+<div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="dialog">
+<h2 id="formTitle">Buy Now — Customer Details</h2><p id="selectedItem"></p>
+<form id="orderForm">
+<label for="customerName">Full Name</label><input id="customerName" maxlength="80" required autocomplete="name">
+<label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9+() -]{8,18}" maxlength="18" required autocomplete="tel">
+<label for="customerAddress">Full Address</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address"></textarea>
+<button class="submit" id="submitOrder" type="submit">Submit Request</button>
+</form><p id="status" aria-live="polite"></p><button class="cancel" id="closeModal" type="button">Close</button>
+</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig={
+ apiKey:"AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
+ authDomain:"jay-shree-shyam-redium-art.firebaseapp.com",
+ projectId:"jay-shree-shyam-redium-art",
+ storageBucket:"jay-shree-shyam-redium-art.firebasestorage.app",
+ messagingSenderId:"1039368719741",
+ appId:"1:1039368719741:web:d1530cb6cc67b19fd95014",
+ measurementId:"G-J9LWRFPVT5"
+};
+const db=getFirestore(initializeApp(firebaseConfig));
+const CLOUD_NAME="ehga8tvw";
+const cat=new URLSearchParams(location.search).get("cat")||"other";
+const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
+document.getElementById("title").textContent=names[cat]||"Gallery";
+const grid=document.getElementById("grid");
+let selected=null;
+function showBuy(item){
+ selected=item;
+ document.getElementById("selectedItem").textContent="Selected item: "+item.name;
+ document.getElementById("status").textContent="";
+ document.getElementById("buyModal").classList.add("open");
+}
+document.getElementById("closeModal").onclick=()=>document.getElementById("buyModal").classList.remove("open");
+async function load(type){
+ try{
+  const response=await fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/"+cat+".json");
+  if(!response.ok)return;
+  const data=await response.json();
+  for(const it of (data.resources||[])){
+   const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
+   const card=document.createElement("article");card.className="product";
+   const media=document.createElement(type==="video"?"video":"img");media.src=url;
+   if(type==="video"){media.controls=true;media.preload="metadata"}else media.alt=names[cat]+" item";
+   card.append(media);
+   if(cat==="jewellery"){
+    const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="Buy Now";
+    buy.onclick=()=>showBuy({name:it.public_id.split("/").pop(),url});
+    card.append(buy);
    }
- }
- load("image");
- load("video");
+   grid.append(card);
+  }
+ }catch(e){console.error("Gallery load failed",e)}
+}
+if(cat==="jewellery"){
+ document.getElementById("orderForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selected)return;
+  const button=document.getElementById("submitOrder");button.disabled=true;button.textContent="Submitting…";
+  try{
+   await addDoc(collection(db,"jewellery_orders"),{
+    name:document.getElementById("customerName").value.trim(),
+    phone:document.getElementById("customerPhone").value.trim(),
+    address:document.getElementById("customerAddress").value.trim(),
+    itemName:selected.name,itemUrl:selected.url,status:"New",createdAt:serverTimestamp()
+   });
+   document.getElementById("status").textContent="Your request has been submitted successfully.";
+   document.getElementById("orderForm").reset();selected=null;
+   setTimeout(()=>document.getElementById("buyModal").classList.remove("open"),1800);
+  }catch(err){document.getElementById("status").textContent="Request could not be submitted. Please try again later.";console.error(err)}
+  button.disabled=false;button.textContent="Submit Request";
+ });
+}else{
+ document.getElementById("orderForm").remove();
+ document.getElementById("buyModal").remove();
+}
+load("image");load("video");
 </script>
-</body>
-</html>
+</body></html>
