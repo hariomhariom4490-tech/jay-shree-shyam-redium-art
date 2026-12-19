@@ -82,7 +82,7 @@ if(cat==="jewellery"){
    const orderItem={name:customerName,phone:customerPhone,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
-   const message="नया Jewellery Order%0Aनाम: "+customerName+"%0Aमोबाइल: "+customerPhone+"%0Aपता: "+customerAddress+"%0Aआइटम: "+selected.name+"%0Aकीमत: ₹"+selected.price+"%0Aफोटो: "+selected.url;
+   const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nकृपया इस ऑर्डर के लिए ग्राहक से संपर्क करें।`;
    document.getElementById("orderForm").reset();selected=null;
    window.location.href="https://wa.me/918269170063?text="+encodeURIComponent(message);
   }catch(err){document.getElementById("status").textContent="Request could not be submitted. Please try again later.";console.error(err)}
