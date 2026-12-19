@@ -35,7 +35,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
  authDomain: "jay-shree-shyam-redium-art.firebaseapp.com",
@@ -79,7 +79,16 @@ onAuthStateChanged(auth,user=>{
     add("स्थिति",d.status||"New");
     const btn=document.createElement("button");btn.type="button";btn.textContent=d.status==="Contacted"?"Contacted":"Mark as Contacted";
     btn.onclick=async()=>{btn.disabled=true;try{await updateDoc(doc(db,"jewellery_orders",item.id),{status:"Contacted"});btn.textContent="Contacted"}catch(e){btn.disabled=false;alert("स्थिति अपडेट नहीं हुई। Firestore rules जाँचें।")}};
-    card.append(btn);host.append(card);
+    card.append(btn);
+    const del=document.createElement("button");del.type="button";del.textContent="ऑर्डर डिलीट करें";
+    del.style.cssText="background:#a83232;color:#fff;margin-top:8px";
+    del.onclick=async()=>{
+     if(!confirm("क्या आप यह ऑर्डर हमेशा के लिए डिलीट करना चाहते हैं?"))return;
+     del.disabled=true;del.textContent="डिलीट हो रहा है…";
+     try{await deleteDoc(doc(db,"jewellery_orders",item.id));}
+     catch(e){del.disabled=false;del.textContent="ऑर्डर डिलीट करें";alert("ऑर्डर डिलीट नहीं हुआ। Firestore Rules जाँचें।");}
+    };
+    card.append(del);host.append(card);
    }
   },err=>{$("orders").textContent="ऑर्डर नहीं खुल पाए। Firebase Firestore Rules जाँचें: "+err.message;});
  }
