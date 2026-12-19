@@ -2,31 +2,87 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>जय श्री श्याम रेडियम आर्ट</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAY SHREE SHYAM RADIUM ART</title>
 <style>
- body{font-family:sans-serif;margin:0;background:#fff8e7;color:#222}
- header{background:#c62828;color:#fff;text-align:center;padding:20px}
- h1{margin:0;font-size:24px}
- section{padding:16px;max-width:600px;margin:auto}
- .btn{display:block;background:#ef6c00;color:#fff;text-align:center;padding:16px;margin:10px 0;border-radius:10px;font-size:18px;text-decoration:none}
- .card{background:#fff;padding:14px;border-radius:10px;margin:10px 0;box-shadow:0 1px 4px #0003}
- img.qr{width:220px;display:block;margin:auto}
- #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- #grid img,#grid video{width:100%;border-radius:8px}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#10051e,#250b3d,#090611);
+ color:white;text-align:center;
+}
+header{
+ padding:22px 10px;
+ color:#ffd76a;
+ font-size:23px;
+ font-weight:bold;
+ text-shadow:0 0 12px #ffae00;
+}
+.hero{
+ margin:12px;
+ border:2px solid #e9b84d;
+ border-radius:22px;
+ overflow:hidden;
+ background:linear-gradient(135deg,#321052,#10051e);
+ box-shadow:0 0 22px #a75bff;
+}
+.hero img{
+ width:100%;
+ max-height:390px;
+ object-fit:cover;
+ display:block;
+}
+h1{
+ color:#ffda75;
+ font-size:25px;
+ text-shadow:0 0 12px #ff9d00;
+}
+.subtitle{color:#e6c8ff;padding:0 12px}
+.buttons{padding:15px}
+.btn{
+ display:block;
+ margin:17px auto;
+ padding:19px 12px;
+ max-width:420px;
+ border:2px solid #ffe08a;
+ border-radius:16px;
+ background:linear-gradient(110deg,#ffdc77,#b87919,#ffe6a0);
+ color:#321044;
+ font-size:20px;
+ font-weight:bold;
+ text-decoration:none;
+ box-shadow:0 5px 18px #a66bff;
+}
+.btn:active{transform:scale(.97)}
+footer{
+ padding:25px 10px;
+ color:#ffda75;
+ font-size:14px;
+}
 </style>
 </head>
 <body>
-<header><h1>जय श्री श्याम रेडियम आर्ट</h1><p>हर तरह के स्टिकर और रेडियम का काम</p></header>
-<section>
- <div class="card">
-  <b>पता:</b> जामली रोड, रायपुरिया, पेटलावद, जिला झाबुआ<br>
-  <b>मोबाइल:</b> <a href="tel:+918269825367">8269825367</a>
- </div>
- <a class="btn" href="gallery.html?cat=car">कार स्टिकर</a>
- <a class="btn" href="gallery.html?cat=bike">बाइक स्टिकर</a>
- <a class="btn" href="gallery.html?cat=other">दूसरे स्टिकर</a>
- <div class="card"><b>ऑनलाइन पेमेंट के लिए स्कैन करें</b><br><br><img class="qr" src="qr.jpg" alt="पेमेंट क्यूआर"></div>
+
+<header>✨ JAY SHREE SHYAM RADIUM ART ✨</header>
+
+<section class="hero">
+<img src="baba-shyam.jpg" alt="बाबा खाटू श्याम जी"
+ onerror="this.style.display='none'">
+<h1>जय श्री श्याम</h1>
+<p class="subtitle">आपकी पसंद, हमारी शानदार डिजाइन</p>
 </section>
+
+<div class="buttons">
+<a class="btn" href="car.html">🚗 CAR STICKER</a>
+<a class="btn" href="bike.html">🏍️ BIKE STICKER</a>
+<a class="btn" href="other.html">✨ OTHER STICKER</a>
+</div>
+
+<footer>
+जय श्री श्याम 🙏<br>
+JAY SHREE SHYAM RADIUM ART
+</footer>
+
 </body>
 </html>
