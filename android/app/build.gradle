@@ -37,6 +37,22 @@ tasks.register('generateLauncherIcons') {
             g.dispose()
             javax.imageio.ImageIO.write(icon, 'png', new File(dir, 'ic_launcher.png'))
         }
+
+        // Android 8+ launchers prefer an adaptive icon; provide an explicit Shyam foreground.
+        def fgDir = file('src/main/res/drawable-nodpi')
+        fgDir.mkdirs()
+        int fgSize = 432
+        def foreground = new java.awt.image.BufferedImage(fgSize, fgSize, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def fg = foreground.createGraphics()
+        fg.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+        int inset = 72
+        fg.drawImage(original, inset, inset, fgSize - inset, fgSize - inset, x, y, x + side, y + side, null)
+        fg.dispose()
+        javax.imageio.ImageIO.write(foreground, 'png', new File(fgDir, 'ic_launcher_foreground.png'))
+
+        def adaptiveDir = file('src/main/res/mipmap-anydpi-v26')
+        adaptiveDir.mkdirs()
+        new File(adaptiveDir, 'ic_launcher.xml').text = '''<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@android:color/black" />\n    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n</adaptive-icon>\n'''
     }
 }
 tasks.named('preBuild').configure { dependsOn 'generateLauncherIcons' }
