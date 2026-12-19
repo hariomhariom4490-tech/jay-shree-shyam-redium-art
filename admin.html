@@ -38,7 +38,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
  authDomain: "jay-shree-shyam-redium-art.firebaseapp.com",
@@ -108,28 +108,21 @@ onAuthStateChanged(auth,user=>{
 });
 $("loadJewelleryBtn").onclick=async()=>{
  const btn=$("loadJewelleryBtn"), host=$("editJewelleryList"), status=$("editJewelleryStatus");
- btn.disabled=true;btn.textContent="लोड हो रहा है…";host.replaceChildren();status.textContent="पुरानी Jewellery फोटो लोड हो रही हैं…";
+ btn.disabled=true;btn.textContent="लोड हो रहा है…";host.replaceChildren();status.textContent="Firebase में सेव Jewellery फोटो लोड हो रही हैं…";
  try{
-  let assets=[];
-  for(const type of ["image","video"]){
-   const response=await fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/jewellery.json");
-   if(!response.ok)throw new Error("Cloudinary gallery list नहीं खुली।");
-   const data=await response.json();
-   for(const it of (data.resources||[]))assets.push({...it,resourceType:type});
-  }
-  if(!assets.length){status.textContent="अभी कोई Jewellery फोटो/वीडियो नहीं मिली।";return;}
+  const snap=await getDocs(collection(db,"jewellery_prices"));
+  const assets=snap.docs.map(item=>({id:item.id,data:item.data()})).filter(x=>typeof x.data.itemUrl==="string" && x.data.itemUrl.startsWith("https://res.cloudinary.com/ehga8tvw/"));
+  if(!assets.length){status.textContent="Firebase में Jewellery की सेव फोटो/रेट नहीं मिले। नई Jewellery फोटो अपलोड करने पर वे यहाँ दिखेंगी।";return;}
   for(const it of assets){
-   const publicId=it.public_id, recordRef=doc(db,"jewellery_prices",encodeURIComponent(publicId));
-   let saved={};
-   try{const snap=await getDoc(recordRef);if(snap.exists())saved=snap.data();}catch(e){console.error(e)}
-   const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+it.resourceType+"/upload/v"+it.version+"/"+publicId+"."+it.format;
+   const saved=it.data, recordRef=doc(db,"jewellery_prices",it.id), url=saved.itemUrl;
+   const isVideo=/\/video\/upload\//i.test(url)||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
    const card=document.createElement("article");
    card.style.cssText="margin-top:12px;padding:12px;border:1px solid #80551c;border-radius:12px;background:#100803";
-   const media=document.createElement(it.resourceType==="video"?"video":"img");media.src=url;media.style.cssText="width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#000";
-   if(it.resourceType==="video"){media.controls=true;media.preload="metadata"}else{media.alt="अपलोड की गई Jewellery";media.loading="lazy"}
+   const media=document.createElement(isVideo?"video":"img");media.src=url;media.style.cssText="width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#000";
+   if(isVideo){media.controls=true;media.preload="metadata"}else{media.alt="अपलोड की गई Jewellery";media.loading="lazy"}
    card.append(media);
    const nameLabel=document.createElement("label");nameLabel.textContent="फोटो का नाम";
-   const nameInput=document.createElement("input");nameInput.type="text";nameInput.maxLength=100;nameInput.value=saved.itemName||publicId.split("/").pop();nameInput.placeholder="जैसे गोल्ड प्लेटेड नेकलेस";
+   const nameInput=document.createElement("input");nameInput.type="text";nameInput.maxLength=100;nameInput.value=saved.itemName||"Jewellery";nameInput.placeholder="जैसे गोल्ड प्लेटेड नेकलेस";
    const priceLabel=document.createElement("label");priceLabel.textContent="रेट (₹)";
    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0";priceInput.step="1";priceInput.value=saved.price??"";priceInput.placeholder="जैसे 80";
    const save=document.createElement("button");save.type="button";save.textContent="बदलाव सेव करें";
@@ -139,13 +132,13 @@ $("loadJewelleryBtn").onclick=async()=>{
     if(!n){alert("फोटो का नाम लिखें।");return}
     if(priceInput.value===""||!Number.isFinite(p)||p<0){alert("सही रेट लिखें।");return}
     save.disabled=true;save.textContent="सेव हो रहा है…";
-    try{await setDoc(recordRef,{itemName:n,price:p,itemUrl:saved.itemUrl||url,createdAt:saved.createdAt||serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});saved.itemName=n;saved.price=p;note.textContent="बदलाव सेव हो गए।";note.className="status ok";save.textContent="सेव हो गया"}
+    try{await setDoc(recordRef,{itemName:n,price:p,updatedAt:serverTimestamp()},{merge:true});note.textContent="बदलाव सेव हो गए।";note.className="status ok";save.textContent="सेव हो गया"}
     catch(e){note.textContent="सेव नहीं हुआ। Firebase Rules जाँचें।";note.className="status err";save.textContent="फिर कोशिश करें"}
     save.disabled=false;
    };
    card.append(nameLabel,nameInput,priceLabel,priceInput,save,note);host.append(card);
   }
-  status.textContent=assets.length+" पुरानी Jewellery फोटो/वीडियो मिलीं।";
+  status.textContent=assets.length+" Jewellery फोटो/वीडियो मिलीं।";
  }catch(e){status.textContent="फोटो लोड नहीं हुईं: "+e.message}
  finally{btn.disabled=false;btn.textContent="पुरानी Jewellery फोटो दिखाएँ"}
 };
