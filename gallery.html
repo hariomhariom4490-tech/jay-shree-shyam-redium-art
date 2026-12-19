@@ -84,7 +84,10 @@ if(cat==="jewellery"){
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nकृपया इस ऑर्डर के लिए ग्राहक से संपर्क करें।`;
    document.getElementById("orderForm").reset();selected=null;
-   window.location.href="https://wa.me/918269170063?text="+encodeURIComponent(message);
+   const whatsappUrl=new URL("https://api.whatsapp.com/send");
+   whatsappUrl.searchParams.set("phone","918269170063");
+   whatsappUrl.searchParams.set("text",message);
+   window.location.href=whatsappUrl.toString();
   }catch(err){document.getElementById("status").textContent="Request could not be submitted. Please try again later.";console.error(err)}
   button.disabled=false;button.textContent="Submit Request";
  });
