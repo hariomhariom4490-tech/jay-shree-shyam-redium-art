@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hariomhariom4490-tech.github.io/jay-shree-shyam-redium-art/sitemap.xml
