@@ -54,15 +54,17 @@ async function load(type){
   for(const it of (data.resources||[])){
    const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
    let price=0;
-   if(cat==="jewellery"){try{const priceSnap=await getDoc(doc(db,"jewellery_prices",encodeURIComponent(it.public_id)));if(priceSnap.exists())price=Number(priceSnap.data().price)||0;}catch(e){console.error("Price lookup failed",e)}}
+   if(cat==="jewellery"){try{const priceSnap=await getDoc(doc(db,"jewellery_prices",encodeURIComponent(it.public_id)));if(priceSnap.exists()){price=Number(priceSnap.data().price)||0;var savedItemName=priceSnap.data().itemName||"";}}catch(e){console.error("Price lookup failed",e)}}
+   const displayName=(typeof savedItemName==="string"&&savedItemName.trim())?savedItemName:it.public_id.split("/").pop();
    const card=document.createElement("article");card.className="product";
    const media=document.createElement(type==="video"?"video":"img");media.src=url;
    if(type==="video"){media.controls=true;media.preload="metadata"}else media.alt=names[cat]+" item";
    card.append(media);
    if(cat==="jewellery"){
-    const rate=document.createElement("p");rate.style.cssText="margin:8px 2px 2px;color:#ffdf91;font-weight:bold;font-size:17px";rate.textContent=price>0?"कीमत: ₹"+price:"कीमत उपलब्ध नहीं";card.append(rate);
+    const itemTitle=document.createElement("p");itemTitle.style.cssText="margin:8px 2px 2px;color:#fff;font-weight:bold;font-size:16px";itemTitle.textContent=displayName;card.append(itemTitle);
+    const rate=document.createElement("p");rate.style.cssText="margin:4px 2px 2px;color:#ffdf91;font-weight:bold;font-size:17px";rate.textContent=price>0?"कीमत: ₹"+price:"कीमत उपलब्ध नहीं";card.append(rate);
     const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="Buy Now";
-    buy.onclick=()=>showBuy({name:it.public_id.split("/").pop(),url,price});
+    buy.onclick=()=>showBuy({name:displayName,url,price});
     card.append(buy);
    }
    grid.append(card);
