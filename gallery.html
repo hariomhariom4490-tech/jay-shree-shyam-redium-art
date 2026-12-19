@@ -22,7 +22,7 @@
 </div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig={
  apiKey:"AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
  authDomain:"jay-shree-shyam-redium-art.firebaseapp.com",
@@ -41,7 +41,7 @@ const grid=document.getElementById("grid");
 let selected=null;
 function showBuy(item){
  selected=item;
- document.getElementById("selectedItem").textContent="Selected item: "+item.name;
+ document.getElementById("selectedItem").textContent="Selected item: "+item.name+" | रेट: ₹"+item.price;
  document.getElementById("status").textContent="";
  document.getElementById("buyModal").classList.add("open");
 }
@@ -53,13 +53,16 @@ async function load(type){
   const data=await response.json();
   for(const it of (data.resources||[])){
    const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
+   let price=0;
+   if(cat==="jewellery"){try{const priceSnap=await getDoc(doc(db,"jewellery_prices",encodeURIComponent(it.public_id)));if(priceSnap.exists())price=Number(priceSnap.data().price)||0;}catch(e){console.error("Price lookup failed",e)}}
    const card=document.createElement("article");card.className="product";
    const media=document.createElement(type==="video"?"video":"img");media.src=url;
    if(type==="video"){media.controls=true;media.preload="metadata"}else media.alt=names[cat]+" item";
    card.append(media);
    if(cat==="jewellery"){
+    const rate=document.createElement("p");rate.style.cssText="margin:8px 2px 2px;color:#ffdf91;font-weight:bold;font-size:17px";rate.textContent=price>0?"कीमत: ₹"+price:"कीमत उपलब्ध नहीं";card.append(rate);
     const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="Buy Now";
-    buy.onclick=()=>showBuy({name:it.public_id.split("/").pop(),url});
+    buy.onclick=()=>showBuy({name:it.public_id.split("/").pop(),url,price});
     card.append(buy);
    }
    grid.append(card);
@@ -75,7 +78,7 @@ if(cat==="jewellery"){
     name:document.getElementById("customerName").value.trim(),
     phone:document.getElementById("customerPhone").value.trim(),
     address:document.getElementById("customerAddress").value.trim(),
-    itemName:selected.name,itemUrl:selected.url,status:"New",createdAt:serverTimestamp()
+    itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()
    });
    document.getElementById("status").textContent="Your request has been submitted successfully.";
    document.getElementById("orderForm").reset();selected=null;
