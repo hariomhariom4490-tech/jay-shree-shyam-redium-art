@@ -76,15 +76,15 @@ if(cat==="jewellery"){
   e.preventDefault();if(!selected)return;
   const button=document.getElementById("submitOrder");button.disabled=true;button.textContent="Submitting…";
   try{
-   await addDoc(collection(db,"jewellery_orders"),{
-    name:document.getElementById("customerName").value.trim(),
-    phone:document.getElementById("customerPhone").value.trim(),
-    address:document.getElementById("customerAddress").value.trim(),
-    itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()
-   });
-   document.getElementById("status").textContent="Your request has been submitted successfully.";
+   const customerName=document.getElementById("customerName").value.trim();
+   const customerPhone=document.getElementById("customerPhone").value.trim();
+   const customerAddress=document.getElementById("customerAddress").value.trim();
+   const orderItem={name:customerName,phone:customerPhone,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
+   await addDoc(collection(db,"jewellery_orders"),orderItem);
+   document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
+   const message="नया Jewellery Order%0Aनाम: "+customerName+"%0Aमोबाइल: "+customerPhone+"%0Aपता: "+customerAddress+"%0Aआइटम: "+selected.name+"%0Aकीमत: ₹"+selected.price+"%0Aफोटो: "+selected.url;
    document.getElementById("orderForm").reset();selected=null;
-   setTimeout(()=>document.getElementById("buyModal").classList.remove("open"),1800);
+   window.location.href="https://wa.me/918269170063?text="+encodeURIComponent(message);
   }catch(err){document.getElementById("status").textContent="Request could not be submitted. Please try again later.";console.error(err)}
   button.disabled=false;button.textContent="Submit Request";
  });
