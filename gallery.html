@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>गैलरी</title>
+<style>
+ body{font-family:sans-serif;margin:0;background:#fff8e7}
+ header{background:#c62828;color:#fff;padding:14px;text-align:center}
+ a.back{color:#fff}
+ #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+ #grid img,#grid video{width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<header><a class="back" href="index.html">← वापस</a> <h2 id="title"></h2></header>
+<div id="grid"></div>
+<script>
+ const CLOUD_NAME = "ehga8tvw";
+ const cat = new URLSearchParams(location.search).get("cat") || "other";
+ const names = { car: "कार स्टिकर", bike: "बाइक स्टिकर", other: "दूसरे स्टिकर" };
+ document.getElementById("title").textContent = names[cat];
+ const grid = document.getElementById("grid");
+ async function load(type) {
+   const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${type}/list/${cat}.json`);
+   if (!r.ok) return;
+   const data = await r.json();
+   for (const it of data.resources) {
+     const el = document.createElement(type === "video" ? "video" : "img");
+     el.src = `https://res.cloudinary.com/${CLOUD_NAME}/${type}/upload/v${it.version}/${it.public_id}.${it.format}`;
+     if (type === "video") el.controls = true;
+     grid.appendChild(el);
+   }
+ }
+ load("image");
+ load("video");
+</script>
+</body>
+</html>
