@@ -9,6 +9,8 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -41,6 +43,19 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                    val uri = request?.url ?: return false
+                    val scheme = uri.scheme ?: return false
+                    if (scheme == "http" || scheme == "https") {
+                        val host = uri.host.orEmpty()
+                        if (host != "hariomhariom4490-tech.github.io") {
+                            startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            return true
+                        }
+                    }
+                    return false
+                }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     hideSplash()
