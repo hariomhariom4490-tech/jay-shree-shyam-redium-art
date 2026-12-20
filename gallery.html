@@ -38,7 +38,9 @@ const CLOUD_NAME="ehga8tvw";
 const cat=new URLSearchParams(location.search).get("cat")||"other";
 const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
 document.getElementById("title").textContent=names[cat]||"Gallery";
-const backCategory=document.getElementById("backCategory");\nif(cat==="jewellery"){backCategory.href="./index.html";backCategory.textContent="← मुख्य होम पेज पर जाएँ";}\nelse{backCategory.href="./radium.html";backCategory.textContent="← Radium Sticker पर वापस जाएँ";}
+const backCategory=document.getElementById("backCategory");
+if(cat==="jewellery"){backCategory.href="./index.html";backCategory.textContent="← मुख्य होम पेज पर जाएँ";}
+else{backCategory.href="./radium.html";backCategory.textContent="← Radium Sticker पर वापस जाएँ";}
 const grid=document.getElementById("grid");
 let selected=null;
 function showBuy(item){
