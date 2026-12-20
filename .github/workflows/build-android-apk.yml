@@ -25,7 +25,10 @@ jobs:
           import urllib.request
           url = "https://raw.githubusercontent.com/hariomhariom4490-tech/jay-shree-shyam-redium-art/main/Screenshot_20261105-200507~2.jpg"
           path = "android-app/app/src/main/res/mipmap-nodpi/ic_launcher.jpg"
-          splash_path = "android-app/app/src/main/res/drawable-nodpi/splash_photo.jpg"
+          splash_dir = "android-app/app/src/main/res/drawable-nodpi"
+          import os
+          os.makedirs(splash_dir, exist_ok=True)
+          splash_path = splash_dir + "/splash_photo.jpg"
           urllib.request.urlretrieve(url, splash_path)
           urllib.request.urlretrieve(url, path)
           image = Image.open(path).convert("RGB")
