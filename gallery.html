@@ -86,7 +86,7 @@ if(cat==="jewellery"){
    const orderItem={name:customerName,phone:customerPhone,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
-   const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nकृपया इस ऑर्डर के लिए ग्राहक से संपर्क करें।`;
+   const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nमुझे ये आइटम चाहिए।`;
    document.getElementById("orderForm").reset();selected=null;
    const whatsappUrl=new URL("https://api.whatsapp.com/send");
    whatsappUrl.searchParams.set("phone","918269170063");
