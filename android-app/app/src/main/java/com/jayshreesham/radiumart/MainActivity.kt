@@ -2,11 +2,16 @@ package com.jayshreesham.radiumart
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.app.Activity
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.LinearLayout
-import android.app.Activity
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -15,12 +20,18 @@ import com.google.android.gms.ads.MobileAds
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var adView: AdView? = null
+    private lateinit var splashImage: ImageView
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val root = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+        }
+
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(android.graphics.Color.WHITE)
         }
@@ -29,18 +40,46 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    hideSplash()
+                }
+            }
             webChromeClient = WebChromeClient()
             loadUrl("https://hariomhariom4490-tech.github.io/jay-shree-shyam-redium-art/")
         }
-        root.addView(webView, LinearLayout.LayoutParams(
+        content.addView(webView, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        root.addView(content, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        splashImage = ImageView(this).apply {
+            setImageResource(com.jayshreesham.radiumart.R.drawable.splash_photo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(android.graphics.Color.BLACK)
+            contentDescription = "Jai Shri Shyam"
+        }
+        root.addView(splashImage, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
         setContentView(root)
 
+        // Keep the full photo visible while the website loads, with a fallback
+        // so a slow or offline connection cannot leave the splash screen stuck.
+        mainHandler.postDelayed({ hideSplash() }, 8000)
+
         MobileAds.initialize(this) {
-            runOnUiThread { addTestBanner(root) }
+            runOnUiThread { addTestBanner(content) }
+        }
+    }
+
+    private fun hideSplash() {
+        if (::splashImage.isInitialized && splashImage.visibility == View.VISIBLE) {
+            splashImage.visibility = View.GONE
         }
     }
 
@@ -71,6 +110,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null)
         adView?.destroy()
         webView.destroy()
         super.onDestroy()
