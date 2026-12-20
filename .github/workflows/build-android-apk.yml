@@ -23,10 +23,10 @@ jobs:
           python3 - <<'PY'
           from PIL import Image
           import urllib.request
+          import os
           url = "https://raw.githubusercontent.com/hariomhariom4490-tech/jay-shree-shyam-redium-art/main/Screenshot_20261105-200507~2.jpg"
           path = "android-app/app/src/main/res/mipmap-nodpi/ic_launcher.jpg"
           splash_dir = "android-app/app/src/main/res/drawable-nodpi"
-          import os
           os.makedirs(splash_dir, exist_ok=True)
           splash_path = splash_dir + "/splash_photo.jpg"
           urllib.request.urlretrieve(url, splash_path)
@@ -55,26 +55,40 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - name: Prepare permanent Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Missing GitHub secret: ANDROID_KEYSTORE_BASE64"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/jay-shree-shyam-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/jay-shree-shyam-release.jks" >> "$GITHUB_ENV"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build debug APK
+      - name: Build permanently signed APK
         working-directory: android-app
-        run: gradle --no-daemon assembleDebug
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JAY-SHREE-SHYAM-RADIUM-ART-test-apk
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          name: JAY-SHREE-SHYAM-RADIUM-ART-signed-apk
+          path: android-app/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish customer download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: customer-apk
           name: JAY SHREE SHYAM RADIUM ART - APK
-          body: "Android APK download. This is a directly installable test build; Android may ask you to allow installation from your browser."
-          files: android-app/app/build/outputs/apk/debug/app-debug.apk
+          body: "Permanently signed Android APK. Future updates must use this same signing key."
+          files: android-app/app/build/outputs/apk/release/app-release.apk
           overwrite_files: true
           make_latest: true
         env:
