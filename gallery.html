@@ -12,6 +12,7 @@
 <header><h2 id="title"></h2></header>
 <div id="grid"></div>
 <a class="home-btn" id="backCategory" href="./radium.html" role="button">← वापस जाएँ</a>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
 <div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="dialog">
 <h2 id="formTitle">Buy Now — Customer Details</h2><p id="selectedItem"></p>
 <form id="orderForm">
@@ -43,6 +44,13 @@ if(cat==="jewellery"){backCategory.href="./index.html";backCategory.textContent=
 else{backCategory.href="./radium.html";backCategory.textContent="← Radium Sticker पर वापस जाएँ";}
 const grid=document.getElementById("grid");
 let selected=null;
+const viewer=document.getElementById("viewer");
+const viewerImage=document.getElementById("viewerImage");
+function openPhoto(url){viewerImage.src=url;viewer.classList.add("open");}
+function closePhoto(){viewer.classList.remove("open");viewerImage.removeAttribute("src");}
+document.getElementById("viewerClose").onclick=closePhoto;
+viewer.addEventListener("click",e=>{if(e.target===viewer)closePhoto();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhoto();});
 function showBuy(item){
  selected=item;
  document.getElementById("selectedItem").textContent="Selected item: "+item.name+" | रेट: ₹"+item.price;
@@ -64,6 +72,7 @@ async function load(type){
    const media=document.createElement(type==="video"?"video":"img");media.src=url;
    if(type==="video"){media.controls=true;media.preload="metadata"}else media.alt=names[cat]+" item";
    card.append(media);
+   if(type==="image"){media.addEventListener("click",()=>openPhoto(url));}
    if(cat==="jewellery"){
     const itemTitle=document.createElement("p");itemTitle.style.cssText="margin:8px 2px 2px;color:#fff;font-weight:bold;font-size:16px";itemTitle.textContent=displayName;card.append(itemTitle);
     const rate=document.createElement("p");rate.style.cssText="margin:4px 2px 2px;color:#ffdf91;font-weight:bold;font-size:17px";rate.textContent=price>0?"कीमत: ₹"+price:"कीमत उपलब्ध नहीं";card.append(rate);
