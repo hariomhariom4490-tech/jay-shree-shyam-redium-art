@@ -3,8 +3,8 @@
     <application
         android:allowBackup="true"
         android:label="JAY SHREE SHYAM RADIUM ART"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
         <meta-data
