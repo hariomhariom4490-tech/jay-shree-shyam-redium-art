@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="true"
-        android:label="JAY SHREE SHYAM RADIUM ART"
+        android:label="JAY SHREE SHYAM PRIVATE LIMITED"
         android:icon="@mipmap/ic_launcher_round"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:usesCleartextTraffic="false"
