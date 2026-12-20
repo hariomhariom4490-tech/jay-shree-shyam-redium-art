@@ -6,14 +6,36 @@ on:
     paths:
       - 'android-app/**'
       - '.github/workflows/build-android-apk.yml'
+      - 'Screenshot_20261105-200507~2.jpg'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Prepare uploaded round launcher photo
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import urllib.request
+          url = "https://raw.githubusercontent.com/hariomhariom4490-tech/jay-shree-shyam-redium-art/main/Screenshot_20261105-200507~2.jpg"
+          path = "android-app/app/src/main/res/mipmap-nodpi/ic_launcher.jpg"
+          urllib.request.urlretrieve(url, path)
+          image = Image.open(path).convert("RGB")
+          width, height = image.size
+          side = min(width, height)
+          left = (width - side) // 2
+          top = max(0, min(height - side, int(height * 0.27)))
+          image = image.crop((left, top, left + side, top + side))
+          image = image.resize((512, 512), Image.Resampling.LANCZOS)
+          image.save(path, "JPEG", quality=95)
+          print(f"Launcher icon prepared from uploaded photo: {width}x{height}")
+          PY
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -41,3 +63,14 @@ jobs:
           name: JAY-SHREE-SHYAM-RADIUM-ART-test-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish customer download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: customer-apk
+          name: JAY SHREE SHYAM RADIUM ART - APK
+          body: "Android APK download. This is a directly installable test build; Android may ask you to allow installation from your browser."
+          files: android-app/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
