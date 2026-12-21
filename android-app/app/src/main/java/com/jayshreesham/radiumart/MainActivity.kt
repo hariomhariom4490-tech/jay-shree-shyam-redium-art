@@ -112,6 +112,24 @@ class MainActivity : Activity() {
         banner.loadAd(AdRequest.Builder().build())
     }
 
+    override fun onBackPressed() {
+        if (::webView.isInitialized) {
+            if (webView.canGoBack()) {
+                webView.goBack()
+            } else {
+                val homeUrl = "https://hariomhariom4490-tech.github.io/jay-shree-shyam-redium-art/"
+                val currentUrl = webView.url.orEmpty()
+                if (currentUrl != homeUrl && currentUrl != homeUrl.removeSuffix("/")) {
+                    webView.loadUrl(homeUrl)
+                } else {
+                    webView.evaluateJavascript("window.scrollTo({top:0,behavior:'smooth'});", null)
+                }
+            }
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onPause() {
         adView?.pause()
         webView.onPause()
