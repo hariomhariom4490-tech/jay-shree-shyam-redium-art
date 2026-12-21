@@ -16,7 +16,7 @@
  <b>Admin लॉगिन</b>
  <label for="email">ईमेल</label><input id="email" type="email" placeholder="अपना Admin ईमेल" autocomplete="username">
  <label for="pass">पासवर्ड</label><input id="pass" type="password" placeholder="पासवर्ड" autocomplete="current-password">
- <button id="loginBtn">लॉगिन करें</button><p class="status" id="loginMsg" aria-live="polite"></p>
+ <button id="loginBtn">लॉगिन करें</button><button id="forgotBtn" type="button" style="margin-top:9px;background:linear-gradient(90deg,#ffe9bd,#e6b98e)">पासवर्ड भूल गए? रीसेट लिंक भेजें</button><p class="status" id="loginMsg" aria-live="polite"></p>
 </section>
 <section class="panel" id="panel" style="display:none">
  <div id="orderNotice" class="notice" role="status" aria-live="polite"><strong>🔔 नया ऑर्डर नोटिफिकेशन</strong><div class="count" id="orderCount">0 बाकी ऑर्डर</div><div id="orderLatest">अभी कोई नया ऑर्डर नहीं है।</div></div>
@@ -84,7 +84,7 @@
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
@@ -103,6 +103,13 @@ $("loginBtn").onclick=async()=>{
  $("loginMsg").textContent="लॉगिन हो रहा है…";
  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);$("loginMsg").textContent=""}
  catch(e){$("loginMsg").textContent="लॉगिन नहीं हुआ। ईमेल और पासवर्ड जाँचें।"}
+};
+$("forgotBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!email){$("loginMsg").textContent="पहले अपना Admin ईमेल भरें, फिर रीसेट लिंक दबाएँ।";return;}
+ $("loginMsg").textContent="रीसेट लिंक भेजा जा रहा है…";
+ try{await sendPasswordResetEmail(auth,email);$("loginMsg").textContent="अगर यह ईमेल Firebase Admin खाते में दर्ज है, तो पासवर्ड रीसेट लिंक ईमेल पर भेज दिया गया है। Inbox और Spam फ़ोल्डर जाँचें।";}
+ catch(e){$("loginMsg").textContent="रीसेट लिंक नहीं भेजा जा सका। ईमेल जाँचें या Firebase Authentication में खाते की पुष्टि करें।";}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,user=>{
