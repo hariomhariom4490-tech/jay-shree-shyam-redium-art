@@ -9,6 +9,10 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+    match /cosmetic_inventory/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
     match /jewellery_orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll(['name','phone','address','itemName','itemUrl','price','status','createdAt']) &&
