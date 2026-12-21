@@ -23,6 +23,7 @@
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">
   <button id="showRadiumTab" type="button">रेडियम फोटो/वीडियो</button>
   <button id="showJewelleryTab" type="button">Imitation Jewellery</button>
+  <button id="showCosmeticStockTab" type="button" style="grid-column:1/-1">🧴 कॉस्मेटिक स्टॉक मैनेज करें</button>
  </div>
  <div id="radiumSection">
  <b>नई फोटो / वीडियो जोड़ें</b>
@@ -50,6 +51,33 @@
  <hr style="border-color:#80551c;margin:22px 0"><b>Imitation Jewellery — Customer Requests</b><p class="small">यहाँ ग्राहकों की Buy Now रिक्वेस्ट दिखाई देंगी।</p><div id="orders"><p class="status">ऑर्डर लोड हो रहे हैं…</p></div>
 
  </div>
+
+ <section id="cosmeticAdminSection" class="panel" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>🧴 श्री श्याम कॉस्मेटिक शॉप — स्टॉक मैनेजमेंट</b><button id="hideCosmeticAdmin" type="button" style="width:auto;margin:0;padding:9px 12px">बंद करें</button></div>
+  <p class="small">यहाँ जो सामान जोड़ेंगे, वही कॉस्मेटिक स्टॉक वाले सार्वजनिक पेज पर दिखाई देगा।</p>
+  <form id="csForm">
+   <input id="csEditId" type="hidden">
+   <label for="csName">सामान का नाम</label><input id="csName" required maxlength="100" placeholder="जैसे काजल, क्रीम, लिपस्टिक">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div><label for="csCategory">कैटेगरी</label><input id="csCategory" maxlength="60" placeholder="जैसे मेकअप"></div>
+    <div><label for="csQty">मौजूदा स्टॉक</label><input id="csQty" type="number" min="0" step="1" required placeholder="कितने पीस"></div>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div><label for="csUnit">यूनिट</label><select id="csUnit"><option>पीस</option><option>डिब्बे</option><option>पैकेट</option><option>बोतल</option><option>ट्यूब</option><option>दर्जन</option></select></div>
+    <div><label for="csMin">कम स्टॉक अलर्ट</label><input id="csMin" type="number" min="0" step="1" value="2"></div>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div><label for="csBuy">खरीद कीमत (₹)</label><input id="csBuy" type="number" min="0" step="0.01" placeholder="वैकल्पिक"></div>
+    <div><label for="csSell">बिक्री कीमत (₹)</label><input id="csSell" type="number" min="0" step="0.01" placeholder="वैकल्पिक"></div>
+   </div>
+   <label for="csNotes">नोट</label><input id="csNotes" maxlength="300" placeholder="वैकल्पिक जानकारी">
+   <button id="csSave" type="submit">सामान सेव करें</button><button id="csCancel" type="button" style="display:none">एडिट रद्द करें</button>
+   <p id="csStatus" class="status" aria-live="polite"></p>
+  </form>
+  <hr style="border-color:#80551c;margin:18px 0"><b>कॉस्मेटिक सामान की सूची</b>
+  <input id="csSearch" type="search" placeholder="सामान खोजें…" style="margin-top:12px">
+  <div id="csList"><p class="small">स्टॉक लोड हो रहा है…</p></div>
+ </section>
  <button id="logoutBtn" type="button">लॉगआउट</button>
 </section>
 <p class="small">अपलोड के बाद संबंधित गैलरी खोलकर फोटो और वीडियो देखें।</p>
@@ -57,7 +85,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
  authDomain: "jay-shree-shyam-redium-art.firebaseapp.com",
@@ -211,5 +239,42 @@ $("jewelUploadBtn").onclick=async()=>{
  $("jewelFiles").value="";$("jewelPreview").replaceChildren();$("jewelUploadBtn").disabled=true;
  $("jewelItemName").value="";$("jewelPrice").value="";
 };
+
+let stopCosmeticStock=null, cosmeticItems=[];
+const cs=id=>document.getElementById(id);
+$("showCosmeticStockTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="none";$("cosmeticAdminSection").style.display="block";loadCosmeticStock();};
+$("showRadiumTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
+$("showJewelleryTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
+cs("hideCosmeticAdmin").onclick=()=>{cs("cosmeticAdminSection").style.display="none";$("radiumSection").style.display="block";};
+function loadCosmeticStock(){
+ if(stopCosmeticStock)stopCosmeticStock();
+ stopCosmeticStock=onSnapshot(collection(db,"cosmetic_inventory"),snap=>{cosmeticItems=snap.docs.map(d=>({id:d.id,...d.data()}));renderCosmeticStock();},err=>{cs("csList").textContent="स्टॉक लोड नहीं हुआ: "+err.message;});
+}
+function renderCosmeticStock(){
+ const term=cs("csSearch").value.trim().toLowerCase(),host=cs("csList");host.replaceChildren();
+ const found=cosmeticItems.filter(x=>(x.itemName||"").toLowerCase().includes(term)||(x.category||"").toLowerCase().includes(term));
+ if(!found.length){host.textContent="अभी कोई सामान सेव नहीं है।";return;}
+ for(const x of found){
+  const card=document.createElement("article");card.style.cssText="margin-top:10px;padding:12px;border:1px solid #80551c;border-radius:10px;background:#100803;line-height:1.5";
+  const h=document.createElement("b");h.textContent=x.itemName||"बिना नाम";card.append(h);
+  const p=document.createElement("p");p.textContent="कैटेगरी: "+(x.category||"—")+" | स्टॉक: "+(Number(x.quantity)||0)+" "+(x.unit||"पीस");card.append(p);
+  const low=document.createElement("p");low.textContent=(Number(x.quantity)||0)<=Number(x.minimum||0)?"⚠️ स्टॉक कम है":"स्टॉक उपलब्ध है";card.append(low);
+  if(x.sellPrice!==null&&x.sellPrice!==undefined){const price=document.createElement("p");price.textContent="बिक्री कीमत: ₹"+x.sellPrice;card.append(price);}
+  const edit=document.createElement("button");edit.type="button";edit.textContent="एडिट करें";edit.onclick=()=>{cs("csEditId").value=x.id;cs("csName").value=x.itemName||"";cs("csCategory").value=x.category||"";cs("csQty").value=x.quantity??0;cs("csUnit").value=x.unit||"पीस";cs("csMin").value=x.minimum??2;cs("csBuy").value=x.buyPrice??"";cs("csSell").value=x.sellPrice??"";cs("csNotes").value=x.notes||"";cs("csSave").textContent="बदलाव सेव करें";cs("csCancel").style.display="block";window.scrollTo({top:0,behavior:"smooth"});};card.append(edit);
+  const del=document.createElement("button");del.type="button";del.textContent="डिलीट करें";del.style.background="#8b3737";del.style.color="#fff";del.onclick=async()=>{if(!confirm("क्या "+x.itemName+" को स्टॉक से हटाना है?"))return;try{await deleteDoc(doc(db,"cosmetic_inventory",x.id));}catch(e){alert("डिलीट नहीं हुआ। Firestore Rules जाँचें।");}};card.append(del);host.append(card);
+ }
+}
+function clearCosmeticForm(){cs("csForm").reset();cs("csEditId").value="";cs("csMin").value=2;cs("csSave").textContent="सामान सेव करें";cs("csCancel").style.display="none";}
+cs("csCancel").onclick=clearCosmeticForm;cs("csSearch").oninput=renderCosmeticStock;
+cs("csForm").onsubmit=async e=>{
+ e.preventDefault();const name=cs("csName").value.trim(),qty=Number(cs("csQty").value),min=Number(cs("csMin").value);
+ if(!name||!Number.isInteger(qty)||qty<0||!Number.isInteger(min)||min<0){cs("csStatus").textContent="सामान का नाम और सही स्टॉक संख्या भरें।";return;}
+ const data={itemName:name,category:cs("csCategory").value.trim(),quantity:qty,unit:cs("csUnit").value,minimum:min,buyPrice:cs("csBuy").value===""?null:Number(cs("csBuy").value),sellPrice:cs("csSell").value===""?null:Number(cs("csSell").value),notes:cs("csNotes").value.trim(),updatedAt:serverTimestamp()};
+ cs("csSave").disabled=true;
+ try{const id=cs("csEditId").value;if(id)await updateDoc(doc(db,"cosmetic_inventory",id),data);else await addDoc(collection(db,"cosmetic_inventory"),{...data,createdAt:serverTimestamp()});clearCosmeticForm();cs("csStatus").textContent="सामान सेव हो गया।";cs("csStatus").className="status ok";}
+ catch(err){cs("csStatus").textContent="सेव नहीं हुआ। Firebase Rules जाँचें।";cs("csStatus").className="status err";}
+ finally{cs("csSave").disabled=false;}
+};
+
 </script>
 </body></html>
