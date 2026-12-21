@@ -23,7 +23,8 @@
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">
   <button id="showRadiumTab" type="button">रेडियम फोटो/वीडियो</button>
   <button id="showJewelleryTab" type="button">Imitation Jewellery</button>
-  <button id="showCosmeticStockTab" type="button" style="grid-column:1/-1">🧴 कॉस्मेटिक स्टॉक मैनेज करें</button>
+  <button id="showCosmeticStockTab" type="button">🧴 नया सामान जोड़ें</button>
+  <button id="showCosmeticManageTab" type="button">📦 स्टॉक मैनेज करें</button>
  </div>
  <div id="radiumSection">
  <b>नई फोटो / वीडियो जोड़ें</b>
@@ -250,6 +251,7 @@ $("jewelUploadBtn").onclick=async()=>{
 let stopCosmeticStock=null, cosmeticItems=[];
 const cs=id=>document.getElementById(id);
 $("showCosmeticStockTab").onclick=()=>{window.location.href="cosmetic-admin.html";};
+$("showCosmeticManageTab").onclick=()=>{window.location.href="cosmetic-manage.html";};
 $("showRadiumTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
 $("showJewelleryTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
 cs("hideCosmeticAdmin").onclick=()=>{cs("cosmeticAdminSection").style.display="none";$("radiumSection").style.display="block";};
