@@ -242,7 +242,7 @@ $("jewelUploadBtn").onclick=async()=>{
 
 let stopCosmeticStock=null, cosmeticItems=[];
 const cs=id=>document.getElementById(id);
-$("showCosmeticStockTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="none";$("cosmeticAdminSection").style.display="block";loadCosmeticStock();};
+$("showCosmeticStockTab").onclick=()=>{window.location.href="cosmetic-admin.html";};
 $("showRadiumTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
 $("showJewelleryTab").addEventListener("click",()=>{$("cosmeticAdminSection").style.display="none";});
 cs("hideCosmeticAdmin").onclick=()=>{cs("cosmeticAdminSection").style.display="none";$("radiumSection").style.display="block";};
