@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<header><h2 id="title"></h2></header>
+<header><a class="top-back" id="topBack" href="./index.html" aria-label="मुख्य होम पेज">←</a><h2 id="title"></h2></header>
 <div id="grid"></div>
 <a class="home-btn" id="backCategory" href="./radium.html" role="button">← वापस जाएँ</a>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
@@ -40,7 +40,7 @@ const cat=new URLSearchParams(location.search).get("cat")||"other";
 const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
 document.getElementById("title").textContent=names[cat]||"Gallery";
 const backCategory=document.getElementById("backCategory");
-if(cat==="jewellery"){backCategory.href="./index.html";backCategory.textContent="← मुख्य होम पेज पर जाएँ";}
+if(cat==="jewellery"){const topBack=document.getElementById("topBack");topBack.style.display="inline-flex";backCategory.style.display="none";backCategory.href="./index.html";backCategory.textContent="";}
 else{backCategory.href="./radium.html";backCategory.textContent="← Radium Sticker पर वापस जाएँ";}
 const grid=document.getElementById("grid");
 let selected=null;
