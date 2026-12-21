@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#182018"><title>श्री श्याम कॉस्मेटिक शॉप | स्टॉक मैनेजमेंट</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101710;color:#f5f5ec;font-family:Arial,sans-serif}.wrap{max-width:560px;margin:auto;padding:15px}.head{padding:20px;text-align:center;border:1px solid #9cbd79;border-radius:18px;background:linear-gradient(135deg,#34502d,#142016)}h1{font-size:23px;color:#e8f5c8;margin:0 0 7px}.muted,.small{color:#c6d1bd;font-size:13px;line-height:1.5}.panel{margin-top:14px;padding:15px;border:1px solid #526b49;border-radius:15px;background:#1a251b}label{display:block;margin:12px 0 6px;color:#d9edc5;font-weight:bold}input,select,textarea,button{width:100%;padding:12px;border-radius:9px;font-size:16px}input,select,textarea{border:1px solid #72876b;background:#fff;color:#172016}button{border:0;background:linear-gradient(90deg,#d9ed9c,#91b96c);color:#172016;font-weight:bold;margin-top:12px}button:disabled{opacity:.5}.secondary{background:#344a35;color:#fff;border:1px solid #78936c}.danger{background:#8b3737;color:white}.status{margin-top:10px;line-height:1.5;overflow-wrap:anywhere}.err{color:#ffaaaa}.ok{color:#b9f0a8}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:12px;margin-top:10px;border:1px solid #526b49;border-radius:12px;background:#101a12}.item h3{margin:0 0 7px;color:#e4f2c8}.item p{margin:4px 0;color:#d5ddce}.item button{margin-top:8px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.topline button{width:auto;margin:0;padding:9px 12px}.back{color:#d9ed9c;text-decoration:none;display:inline-block;margin:0 0 12px}
+</style></head>
+<body><main class="wrap">
+<a class="back" href="index.html">← मुख्य ऐप पर वापस</a>
+<header class="head"><h1>श्री श्याम कॉस्मेटिक शॉप</h1><div>अलग स्टॉक मैनेजमेंट</div><div class="muted">केवल अधिकृत लॉगिन से सामान में बदलाव करें</div></header>
+<section class="panel" id="loginBox">
+<b>दुकान का लॉगिन</b>
+<label for="email">लॉगिन ID (ईमेल)</label><input id="email" type="email" autocomplete="username" placeholder="अपनी लॉगिन ID लिखें">
+<label for="password">पासवर्ड</label><input id="password" type="password" autocomplete="current-password" placeholder="पासवर्ड लिखें">
+<button id="loginBtn">लॉगिन करें</button><p id="loginStatus" class="status" aria-live="polite"></p>
+<p class="small">यह लॉगिन रेडियम ऐप के Admin Panel से अलग है।</p>
+</section>
+<section class="panel hidden" id="stockBox">
+<div class="topline"><b>कॉस्मेटिक सामान का स्टॉक</b><button class="secondary" id="logoutBtn">लॉगआउट</button></div>
+<form id="stockForm">
+<input id="editId" type="hidden">
+<label for="itemName">सामान का नाम</label><input id="itemName" required maxlength="100" placeholder="जैसे काजल, क्रीम, लिपस्टिक">
+<div class="row">
+<div><label for="category">कैटेगरी</label><input id="category" maxlength="60" placeholder="जैसे मेकअप"></div>
+<div><label for="quantity">मौजूदा स्टॉक</label><input id="quantity" type="number" min="0" step="1" required placeholder="कितने पीस"></div>
+</div>
+<div class="row">
+<div><label for="unit">यूनिट</label><select id="unit"><option>पीस</option><option>डिब्बे</option><option>पैकेट</option><option>बोतल</option><option>ट्यूब</option><option>दर्जन</option></select></div>
+<div><label for="minimum">कम स्टॉक अलर्ट</label><input id="minimum" type="number" min="0" step="1" value="2"></div>
+</div>
+<div class="row">
+<div><label for="buyPrice">खरीद कीमत (₹)</label><input id="buyPrice" type="number" min="0" step="0.01" placeholder="वैकल्पिक"></div>
+<div><label for="sellPrice">बिक्री कीमत (₹)</label><input id="sellPrice" type="number" min="0" step="0.01" placeholder="वैकल्पिक"></div>
+</div>
+<label for="notes">नोट (वैकल्पिक)</label><textarea id="notes" rows="2" maxlength="300" placeholder="कोई जानकारी"></textarea>
+<button id="saveBtn" type="submit">सामान सेव करें</button><button class="secondary hidden" id="cancelEdit" type="button">एडिट रद्द करें</button>
+<p id="formStatus" class="status" aria-live="polite"></p>
+</form>
+<hr style="border-color:#526b49;margin:18px 0">
+<div class="topline"><b>आपकी सामान सूची</b><span id="totalCount" class="small">0 सामान</span></div>
+<input id="search" type="search" placeholder="सामान खोजें…" style="margin-top:12px">
+<div id="inventoryList"><p class="small">स्टॉक लोड हो रहा है…</p></div>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",authDomain:"jay-shree-shyam-redium-art.firebaseapp.com",projectId:"jay-shree-shyam-redium-art",storageBucket:"jay-shree-shyam-redium-art.firebasestorage.app",messagingSenderId:"1039368719741",appId:"1:1039368719741:web:d1530cb6cc67b19fd95014"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let stopInventory=null,items=[];
+$("loginBtn").onclick=async()=>{$("loginStatus").textContent="लॉगिन हो रहा है…";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginStatus").textContent=""}catch(e){$("loginStatus").textContent="लॉगिन नहीं हुआ। ID और पासवर्ड जाँचें।";$("loginStatus").className="status err"}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{ $("loginBox").classList.toggle("hidden",!!user);$("stockBox").classList.toggle("hidden",!user);if(stopInventory){stopInventory();stopInventory=null}if(user){stopInventory=onSnapshot(collection(db,"cosmetic_inventory"),snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{$("inventoryList").textContent="स्टॉक नहीं खुला। अनुमति/डेटाबेस सेटिंग जाँचें।";});}});
+function render(){const term=$("search").value.trim().toLowerCase(),host=$("inventoryList");host.replaceChildren();const filtered=items.filter(x=>(x.itemName||"").toLowerCase().includes(term)||(x.category||"").toLowerCase().includes(term));$("totalCount").textContent=items.length+" सामान";if(!filtered.length){host.textContent="अभी कोई सामान सेव नहीं है।";return}for(const x of filtered){const card=document.createElement("article");card.className="item";const h=document.createElement("h3");h.textContent=x.itemName||"बिना नाम";card.append(h);const p=document.createElement("p");p.textContent="कैटेगरी: "+(x.category||"—")+" | स्टॉक: "+(Number(x.quantity)||0)+" "+(x.unit||"पीस");card.append(p);const low=document.createElement("p");low.textContent=(Number(x.quantity)||0)<=Number(x.minimum||0)?"⚠️ स्टॉक कम है":"स्टॉक उपलब्ध है";card.append(low);if(x.sellPrice!==null&&x.sellPrice!==undefined){const price=document.createElement("p");price.textContent="बिक्री कीमत: ₹"+x.sellPrice;card.append(price)}const edit=document.createElement("button");edit.textContent="एडिट करें";edit.onclick=()=>editItem(x);card.append(edit);const del=document.createElement("button");del.className="danger";del.textContent="डिलीट करें";del.onclick=async()=>{if(!confirm("क्या "+x.itemName+" को स्टॉक से हटाना है?"))return;try{await deleteDoc(doc(db,"cosmetic_inventory",x.id))}catch(e){alert("डिलीट नहीं हुआ। डेटाबेस अनुमति जाँचें।")}};card.append(del);host.append(card)}}
+function editItem(x){$("editId").value=x.id;$("itemName").value=x.itemName||"";$("category").value=x.category||"";$("quantity").value=x.quantity??0;$("unit").value=x.unit||"पीस";$("minimum").value=x.minimum??2;$("buyPrice").value=x.buyPrice??"";$("sellPrice").value=x.sellPrice??"";$("notes").value=x.notes||"";$("saveBtn").textContent="बदलाव सेव करें";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function clearForm(){$("stockForm").reset();$("editId").value="";$("minimum").value=2;$("saveBtn").textContent="सामान सेव करें";$("cancelEdit").classList.add("hidden")}
+$("cancelEdit").onclick=clearForm;$("search").oninput=render;
+$("stockForm").onsubmit=async e=>{e.preventDefault();const name=$("itemName").value.trim(),qty=Number($("quantity").value),min=Number($("minimum").value);if(!name||!Number.isInteger(qty)||qty<0||!Number.isInteger(min)||min<0){$("formStatus").textContent="सामान का नाम और सही स्टॉक संख्या भरें।";return}const data={itemName:name,category:$("category").value.trim(),quantity:qty,unit:$("unit").value,minimum:min,buyPrice:$("buyPrice").value===""?null:Number($("buyPrice").value),sellPrice:$("sellPrice").value===""?null:Number($("sellPrice").value),notes:$("notes").value.trim(),updatedAt:serverTimestamp()};$("saveBtn").disabled=true;try{const id=$("editId").value;if(id){await updateDoc(doc(db,"cosmetic_inventory",id),data)}else{await addDoc(collection(db,"cosmetic_inventory"),{...data,createdAt:serverTimestamp()})}clearForm();$("formStatus").textContent="सामान सेव हो गया।";$("formStatus").className="status ok"}catch(err){$("formStatus").textContent="सेव नहीं हुआ। लॉगिन अनुमति और Firestore Rules सेट होने चाहिए।";$("formStatus").className="status err"}finally{$("saveBtn").disabled=false}};
+</script></body></html>
