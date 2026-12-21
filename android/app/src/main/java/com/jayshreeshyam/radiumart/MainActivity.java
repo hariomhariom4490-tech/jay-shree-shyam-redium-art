@@ -56,7 +56,17 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView == null) return;
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            // Keep the app open at its home page instead of exiting from the root page.
+            String currentUrl = webView.getUrl();
+            if (currentUrl == null || !currentUrl.equals(HOME)) {
+                webView.loadUrl(HOME);
+            } else {
+                webView.evaluateJavascript("window.scrollTo({top:0,behavior:'smooth'});", null);
+            }
+        }
     }
 }
