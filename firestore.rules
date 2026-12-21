@@ -10,7 +10,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     match /cosmetic_inventory/{itemId} {
-      allow read: if true;
+      allow read: if request.auth != null && request.auth.uid == 'pmBk4e0EtpMy6yfq301V8yPpAFJ2' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
     match /jewellery_orders/{orderId} {
