@@ -219,7 +219,7 @@ $("uploadBtn").onclick=async()=>{
 };
 
 $("showRadiumTab").onclick=()=>{$("radiumSection").style.display="block";$("jewellerySection").style.display="none";};
-$("showJewelleryTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";};
+$("showJewelleryTab").onclick=()=>{window.location.href="jewellery-shop.html";};
 $("jewelFiles").addEventListener("change",()=>{
  const files=[...$("jewelFiles").files];$("jewelPreview").replaceChildren();
  for(const f of files){const url=URL.createObjectURL(f);const el=document.createElement(f.type.startsWith("video/")?"video":"img");el.src=url;el.style.cssText="width:100%;height:95px;object-fit:cover;border-radius:8px;background:#000";if(el.tagName==="VIDEO")el.controls=true;$("jewelPreview").append(el)}
