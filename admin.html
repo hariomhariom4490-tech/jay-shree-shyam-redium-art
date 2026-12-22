@@ -84,7 +84,7 @@
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig = {
  apiKey: "AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",
@@ -97,11 +97,13 @@ const firebaseConfig = {
 };
 const CLOUD_NAME="ehga8tvw", UPLOAD_PRESET="redium app";
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+// Admin login ko browser ke local storage me persist rakhein, taaki page dobara kholne par login na maange.
+await setPersistence(auth,browserLocalPersistence);
 let stopOrders=null;
 const $=id=>document.getElementById(id);
 $("loginBtn").onclick=async()=>{
  $("loginMsg").textContent="लॉगिन हो रहा है…";
- try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);$("loginMsg").textContent=""}
+ try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);$("loginMsg").textContent=""}
  catch(e){$("loginMsg").textContent="लॉगिन नहीं हुआ। ईमेल और पासवर्ड जाँचें।"}
 };
 $("forgotBtn").onclick=async()=>{
