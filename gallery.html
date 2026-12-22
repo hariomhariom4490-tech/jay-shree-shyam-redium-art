@@ -18,7 +18,8 @@
 <form id="orderForm">
 <label for="customerName">Full Name</label><input id="customerName" maxlength="80" required autocomplete="name">
 <label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9+() -]{8,18}" maxlength="18" required autocomplete="tel">
-<label for="customerAddress">Full Address</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address"></textarea>
+<label for="customerPincode">पिनकोड (6 अंक)</label><input id="customerPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="postal-code" placeholder="जैसे 457772">
+<label for="customerAddress">पूरा पता (मकान नंबर, गली, गाँव/शहर)</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address" placeholder="अपना पूरा डिलीवरी पता लिखें"></textarea>
 <button class="submit" id="submitOrder" type="submit">Submit Request</button>
 </form><p id="status" aria-live="polite"></p><button class="cancel" id="closeModal" type="button">Close</button>
 </div></div>
@@ -91,11 +92,13 @@ if(cat==="jewellery"){
   try{
    const customerName=document.getElementById("customerName").value.trim();
    const customerPhone=document.getElementById("customerPhone").value.trim();
+   const customerPincode=document.getElementById("customerPincode").value.trim();
    const customerAddress=document.getElementById("customerAddress").value.trim();
-   const orderItem={name:customerName,phone:customerPhone,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
+   if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
+   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
-   const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nमुझे ये आइटम चाहिए।`;
+   const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📮 *पिनकोड:* ${customerPincode}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${selected.name}\n💰 *कीमत:* ₹${selected.price}\n🖼️ *फोटो:* ${selected.url}\n\nमुझे ये आइटम चाहिए।`;
    document.getElementById("orderForm").reset();selected=null;
    const whatsappUrl=new URL("https://api.whatsapp.com/send");
    whatsappUrl.searchParams.set("phone","918269170063");
