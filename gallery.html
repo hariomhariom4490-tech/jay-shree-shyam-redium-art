@@ -45,6 +45,13 @@ if(cat==="jewellery"){const topBack=document.getElementById("topBack");topBack.s
 else{backCategory.href="./radium.html";backCategory.textContent="← Radium Sticker पर वापस जाएँ";}
 const grid=document.getElementById("grid");
 let selected=null;
+let cart=JSON.parse(localStorage.getItem("jss_jewellery_cart")||"[]");
+function saveCart(){localStorage.setItem("jss_jewellery_cart",JSON.stringify(cart));document.getElementById("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);}
+function renderCart(){const box=document.getElementById("cartItems");box.innerHTML="";if(!cart.length)box.textContent="आपका कार्ट खाली है।";cart.forEach((item,i)=>{const row=document.createElement("div");row.className="cart-row";const img=document.createElement("img");img.src=item.url;const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.name;const price=document.createElement("p");price.style.margin="5px 0";price.textContent="₹"+item.price+" × "+item.qty;info.append(name,price);const remove=document.createElement("button");remove.className="cart-remove";remove.textContent="हटाएँ";remove.onclick=()=>{cart.splice(i,1);saveCart();renderCart();};row.append(img,info,remove);box.append(row);});document.getElementById("cartCheckout").disabled=!cart.length;}
+saveCart();
+document.getElementById("cartTrigger").onclick=()=>{renderCart();document.getElementById("cartModal").classList.add("open");};
+document.getElementById("cartClose").onclick=()=>document.getElementById("cartModal").classList.remove("open");
+document.getElementById("cartCheckout").onclick=()=>{if(!cart.length)return;document.getElementById("cartModal").classList.remove("open");showBuy(cart.map(x=>({...x})));};
 const viewer=document.getElementById("viewer");
 const viewerImage=document.getElementById("viewerImage");
 function openPhoto(url){viewerImage.src=url;viewer.classList.add("open");}
@@ -54,7 +61,7 @@ viewer.addEventListener("click",e=>{if(e.target===viewer)closePhoto();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhoto();});
 function showBuy(item){
  selected=item;
- document.getElementById("selectedItem").textContent="Selected item: "+item.name+" | रेट: ₹"+item.price;
+ document.getElementById("selectedItem").textContent=Array.isArray(item)?"कुल सामान: "+item.reduce((n,x)=>n+x.qty,0)+" | कुल कीमत: ₹"+item.reduce((n,x)=>n+x.price*x.qty,0):"Selected item: "+item.name+" | रेट: ₹"+item.price;
  document.getElementById("status").textContent="";
  document.getElementById("buyModal").classList.add("open");
 }
@@ -77,9 +84,12 @@ async function load(type){
    if(cat==="jewellery"){
     const itemTitle=document.createElement("p");itemTitle.style.cssText="margin:8px 2px 2px;color:#fff;font-weight:bold;font-size:16px";itemTitle.textContent=displayName;card.append(itemTitle);
     const rate=document.createElement("p");rate.style.cssText="margin:4px 2px 2px;color:#ffdf91;font-weight:bold;font-size:17px";rate.textContent=price>0?"कीमत: ₹"+price:"कीमत उपलब्ध नहीं";card.append(rate);
+    const actions=document.createElement("div");actions.className="buy-row";
     const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="Buy Now";
-    buy.onclick=()=>showBuy({name:displayName,url,price});
-    card.append(buy);
+    buy.onclick=()=>showBuy({name:displayName,url,price,qty:1});
+    const add=document.createElement("button");add.className="add-cart";add.type="button";add.textContent="🛒 Add to Cart";
+    add.onclick=()=>{const found=cart.find(x=>x.url===url);if(found)found.qty++;else cart.push({name:displayName,url,price,qty:1});saveCart();add.textContent="✓ Added";setTimeout(()=>add.textContent="🛒 Add to Cart",1100);};
+    actions.append(buy,add);card.append(actions);
    }
    grid.append(card);
   }
@@ -95,7 +105,8 @@ if(cat==="jewellery"){
    const customerPincode=document.getElementById("customerPincode").value.trim();
    const customerAddress=document.getElementById("customerAddress").value.trim();
    if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
-   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:selected.name,itemUrl:selected.url,price:selected.price,status:"New",createdAt:serverTimestamp()};
+   const orderItems=Array.isArray(selected)?selected:[selected];const total=orderItems.reduce((n,x)=>n+x.price*x.qty,0);
+   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📮 *पिनकोड:* ${customerPincode}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\n")}\n💰 *कुल कीमत:* ₹${total}\n🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\n")}\n\nमुझे ये आइटम चाहिए।`;
