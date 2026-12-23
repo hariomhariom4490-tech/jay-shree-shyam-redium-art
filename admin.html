@@ -48,7 +48,7 @@
    <p class="small">एक बार में चुनी गई सभी फोटो/वीडियो पर यही नाम और रेट लागू होगा। अलग-अलग रेट के लिए अलग-अलग अपलोड करें।</p>
   </div>
  <hr style="border-color:#80551c;margin:22px 0"><b>पहले अपलोड की गई Jewellery फोटो एडिट करें</b><p class="small">पुरानी फोटो का नाम और रेट बदलकर Save करें।</p><button id="loadJewelleryBtn" type="button">पुरानी Jewellery फोटो दिखाएँ</button><div id="editJewelleryStatus" class="status" aria-live="polite"></div><div id="editJewelleryList"></div>
- <hr style="border-color:#80551c;margin:22px 0"><b>Imitation Jewellery — Customer Requests</b><p class="small">यहाँ ग्राहकों की Buy Now रिक्वेस्ट दिखाई देंगी।</p><div id="orders"><p class="status">ऑर्डर लोड हो रहे हैं…</p></div>
+ <hr style="border-color:#80551c;margin:22px 0"><b>Imitation Jewellery — Customer Requests</b><p class="small">यहाँ ग्राहकों की Buy Now रिक्वेस्ट दिखाई देंगी।</p><div id="orders"><p class="status">ऑर्डर लोड हो रहे हैं…</p></div>\n <hr style="border-color:#80551c;margin:22px 0"><b>🎁 Refer & Earn — रेफरल सूची</b><p class="small">किस ग्राहक का कोड है और उस कोड से कितने Jewellery ऑर्डर आए, यहाँ देखें। इनाम की पुष्टि ऑर्डर पूरा होने और भुगतान मिलने के बाद ही करें।</p><button id="loadReferralsBtn" type="button">रेफरल सूची देखें</button><div id="referralsList" class="status"></div>
 
  </div>
 
@@ -145,7 +145,7 @@ onAuthStateChanged(auth,user=>{
      if(isVideo){media.controls=true;media.preload="metadata"}else{media.alt="ग्राहक द्वारा चुनी गई Jewellery फोटो";media.loading="lazy"}
      card.append(media);
     } else { add("फोटो", "फोटो लिंक उपलब्ध नहीं है"); }
-    add("स्थिति",d.status||"New");
+    add("स्थिति",d.status||"New");\n    if(d.referralCode) add("रेफरल कोड",d.referralCode);
     const btn=document.createElement("button");btn.type="button";btn.textContent=d.status==="Contacted"?"Contacted":"Mark as Contacted";
     btn.onclick=async()=>{btn.disabled=true;try{await updateDoc(doc(db,"jewellery_orders",item.id),{status:"Contacted"});btn.textContent="Contacted"}catch(e){btn.disabled=false;alert("स्थिति अपडेट नहीं हुई। Firestore rules जाँचें।")}};
     card.append(btn);
