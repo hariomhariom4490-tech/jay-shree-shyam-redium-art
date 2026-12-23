@@ -6,6 +6,14 @@
 <script>
 const ref=(new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase();
 const valid=/^(JSS[A-Z0-9]{6}|[A-Z0-9]{1,12}[0-9]{3})$/.test(ref);
-if(valid){localStorage.setItem("jss_referred_by",ref);}
+if(valid){
+  localStorage.setItem("jss_referred_by",ref);
+  document.getElementById("refBox").style.display="block";
+  document.getElementById("refCode").textContent=ref;
+  document.getElementById("copyRef").onclick=async()=>{
+    try{await navigator.clipboard.writeText(ref);document.getElementById("copyRef").textContent="✓ कोड कॉपी हो गया";}
+    catch(e){document.getElementById("refCode").textContent=ref+" — इसे लिख लें";}
+  };
+}
 document.getElementById("shop").href="./gallery.html?cat=jewellery"+(valid?"&ref="+encodeURIComponent(ref):"");
 </script></body></html>
