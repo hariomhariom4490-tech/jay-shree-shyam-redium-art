@@ -22,7 +22,8 @@
  <div id="orderNotice" class="notice" role="status" aria-live="polite"><strong>🔔 नया ऑर्डर नोटिफिकेशन</strong><div class="count" id="orderCount">0 बाकी ऑर्डर</div><div id="orderLatest">अभी कोई नया ऑर्डर नहीं है।</div></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">
   <button id="showRadiumTab" type="button">रेडियम फोटो/वीडियो</button>
-  <button id="showJewelleryTab" type="button">Imitation Jewellery</button>\n  <button id="showReferralTab" type="button">🎁 Refer & Earn रिपोर्ट</button>
+  <button id="showJewelleryTab" type="button">Imitation Jewellery</button>
+  <button id="showReferralTab" type="button">🎁 Refer & Earn रिपोर्ट</button>
   <button id="showCosmeticStockTab" type="button" style="grid-column:1/-1">🧴 कॉस्मेटिक शॉप</button>
  </div>
  <div id="radiumSection">
@@ -145,7 +146,8 @@ onAuthStateChanged(auth,user=>{
      if(isVideo){media.controls=true;media.preload="metadata"}else{media.alt="ग्राहक द्वारा चुनी गई Jewellery फोटो";media.loading="lazy"}
      card.append(media);
     } else { add("फोटो", "फोटो लिंक उपलब्ध नहीं है"); }
-    add("स्थिति",d.status||"New");\n    if(d.referralCode) add("रेफरल कोड",d.referralCode);
+    add("स्थिति",d.status||"New");
+    if(d.referralCode) add("रेफरल कोड",d.referralCode);
     const btn=document.createElement("button");btn.type="button";btn.textContent=d.status==="Contacted"?"Contacted":"Mark as Contacted";
     btn.onclick=async()=>{btn.disabled=true;try{await updateDoc(doc(db,"jewellery_orders",item.id),{status:"Contacted"});btn.textContent="Contacted"}catch(e){btn.disabled=false;alert("स्थिति अपडेट नहीं हुई। Firestore rules जाँचें।")}};
     card.append(btn);
@@ -221,7 +223,8 @@ $("uploadBtn").onclick=async()=>{
 };
 
 $("showRadiumTab").onclick=()=>{$("radiumSection").style.display="block";$("jewellerySection").style.display="none";};
-$("showJewelleryTab").onclick=()=>{window.location.href="jewellery-shop.html";};\n$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};
+$("showJewelleryTab").onclick=()=>{window.location.href="jewellery-shop.html";};
+$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};\n$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};
 $("jewelFiles").addEventListener("change",()=>{
  const files=[...$("jewelFiles").files];$("jewelPreview").replaceChildren();
  for(const f of files){const url=URL.createObjectURL(f);const el=document.createElement(f.type.startsWith("video/")?"video":"img");el.src=url;el.style.cssText="width:100%;height:95px;object-fit:cover;border-radius:8px;background:#000";if(el.tagName==="VIDEO")el.controls=true;$("jewelPreview").append(el)}
