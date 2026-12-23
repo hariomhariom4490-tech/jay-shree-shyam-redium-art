@@ -10,7 +10,8 @@
 </head>
 <body>
 <header><a class="top-back" id="topBack" href="./index.html" aria-label="मुख्य होम पेज">←</a><h2 id="title"></h2><button class="cart-trigger" id="cartTrigger" type="button" aria-label="कार्ट खोलें">🛒 <span class="cart-count" id="cartCount">0</span></button></header>
-<a href="./refer.html" style="display:block;margin:12px auto;width:max-content;max-width:94%;padding:10px 18px;border:1px solid #f4bd43;border-radius:9px;color:#ffe3a0;text-decoration:none;font-weight:bold">🎁 Refer & Earn</a>\n<div id="grid"></div>
+<a href="./refer.html" style="display:block;margin:12px auto;width:max-content;max-width:94%;padding:10px 18px;border:1px solid #f4bd43;border-radius:9px;color:#ffe3a0;text-decoration:none;font-weight:bold">🎁 Refer & Earn</a>
+<div id="grid"></div>
 <a class="home-btn" id="backCategory" href="./radium.html" role="button">← वापस जाएँ</a>
 <div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="cart-dialog"><h2>🛒 मेरा कार्ट</h2><div id="cartItems"></div><div class="cart-actions"><button class="cart-clear" id="cartClose" type="button">बंद करें</button><button class="cart-checkout" id="cartCheckout" type="button">ऑर्डर करें</button></div></div></div>\n<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
 <div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="dialog">
@@ -19,7 +20,8 @@
 <label for="customerName">Full Name</label><input id="customerName" maxlength="80" required autocomplete="name">
 <label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9+() -]{8,18}" maxlength="18" required autocomplete="tel">
 <label for="customerPincode">पिनकोड (6 अंक)</label><input id="customerPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="postal-code" placeholder="जैसे 457772">
-<label for="customerReferral">रेफरल कोड (अगर किसी दोस्त ने भेजा है)</label><input id="customerReferral" type="text" maxlength="9" pattern="JSS[A-Za-z0-9]{6}" placeholder="जैसे JSSABC123" autocomplete="off">\n<label for="customerAddress">पूरा पता (मकान नंबर, गली, गाँव/शहर)</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address" placeholder="अपना पूरा डिलीवरी पता लिखें"></textarea>
+<label for="customerReferral">रेफरल कोड (अगर किसी दोस्त ने भेजा है)</label><input id="customerReferral" type="text" maxlength="9" pattern="JSS[A-Za-z0-9]{6}" placeholder="जैसे JSSABC123" autocomplete="off">
+<label for="customerAddress">पूरा पता (मकान नंबर, गली, गाँव/शहर)</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address" placeholder="अपना पूरा डिलीवरी पता लिखें"></textarea>
 <button class="submit" id="submitOrder" type="submit">Submit Request</button>
 </form><p id="status" aria-live="polite"></p><button class="cancel" id="closeModal" type="button">Close</button>
 </div></div>
@@ -37,7 +39,9 @@ const firebaseConfig={
 };
 const db=getFirestore(initializeApp(firebaseConfig));
 const CLOUD_NAME="ehga8tvw";
-const params=new URLSearchParams(location.search);\nconst cat=params.get("cat")||"other";\nconst incomingReferral=(params.get("ref")||"").trim().toUpperCase();\nif(cat==="jewellery" && /^JSS[A-Z0-9]{6}$/.test(incomingReferral) && !localStorage.getItem("jss_referred_by")) localStorage.setItem("jss_referred_by",incomingReferral);
+const params=new URLSearchParams(location.search);
+const cat=params.get("cat")||"other";\nconst incomingReferral=(params.get("ref")||"").trim().toUpperCase();
+if(cat==="jewellery" && /^JSS[A-Z0-9]{6}$/.test(incomingReferral) && !localStorage.getItem("jss_referred_by")) localStorage.setItem("jss_referred_by",incomingReferral);
 const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
 document.getElementById("title").textContent=names[cat]||"Gallery";
 const backCategory=document.getElementById("backCategory");
@@ -106,7 +110,8 @@ if(cat==="jewellery"){
    const customerAddress=document.getElementById("customerAddress").value.trim();
    if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
    const orderItems=Array.isArray(selected)?selected:[selected];const total=orderItems.reduce((n,x)=>n+x.price*x.qty,0);
-   const referralCode=(document.getElementById("customerReferral").value.trim().toUpperCase()||localStorage.getItem("jss_referred_by")||"");\n   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
+   const referralCode=(document.getElementById("customerReferral").value.trim().toUpperCase()||localStorage.getItem("jss_referred_by")||"");
+   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📮 *पिनकोड:* ${customerPincode}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\n")}\n💰 *कुल कीमत:* ₹${total}\n🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\n")}\n\nमुझे ये आइटम चाहिए।`;
