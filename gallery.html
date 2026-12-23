@@ -78,11 +78,26 @@ async function load(type){
    const snap=await getDocs(collection(db,"jewellery_prices"));
    assets=snap.docs.map(d=>{const x=d.data();return {url:x.itemUrl,name:x.itemName||d.id,price:Number(x.price)||0,mediaType:/\\/video\\/upload\\//i.test(x.itemUrl||"")?"video":"image"};}).filter(x=>typeof x.url==="string"&&x.url.startsWith("https://res.cloudinary.com/ehga8tvw/"));
   }else{
-   const snap=await getDocs(collection(db,"radium_media"));
-   assets=snap.docs.map(d=>d.data()).filter(x=>x.category===cat&&x.mediaType===type&&typeof x.url==="string");
+   // Load both Firestore records and the original Cloudinary tagged list.
+   const results=await Promise.allSettled([
+    getDocs(collection(db,"radium_media")),
+    fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/"+cat+".json").then(async response=>{if(!response.ok)throw new Error("Cloudinary list HTTP "+response.status);return response.json();})
+   ]);
+   if(results[0].status==="fulfilled"){
+    assets=results[0].value.docs.map(d=>d.data()).filter(x=>x.category===cat&&x.mediaType===type&&typeof x.url==="string");
+   }
+   if(results[1].status==="fulfilled"){
+    for(const it of (results[1].value.resources||[])){
+     const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
+     assets.push({url,mediaType:type,category:cat,fileName:it.public_id});
+    }
+   }
+   if(results.every(x=>x.status==="rejected"))throw new Error("Firestore और Cloudinary दोनों से सूची नहीं मिली");
+   const unique=new Map();for(const item of assets)if(item.url)unique.set(item.url,item);assets=[...unique.values()];
   }
-  if(!assets.length && type==="image") {grid.innerHTML='<p class="empty">अभी इस कैटेगरी में कोई फोटो या वीडियो उपलब्ध नहीं है।</p>';return;}
-  for(const it of assets.filter(x=>x.mediaType===type)){
+  const matching=assets.filter(x=>x.mediaType===type);
+  if(!matching.length && type==="image" && !grid.querySelector(".product")) grid.innerHTML='<p class="empty">इस कैटेगरी में अभी फोटो उपलब्ध नहीं है।</p>';
+  for(const it of matching){
    const url=it.url;
    const card=document.createElement("article");card.className="product";
    const media=document.createElement(type==="video"?"video":"img");media.src=url;
@@ -97,9 +112,10 @@ async function load(type){
     const add=document.createElement("button");add.className="add-cart";add.type="button";add.textContent="🛒 Add to Cart";add.onclick=()=>{const found=cart.find(x=>x.url===url);if(found)found.qty++;else cart.push({name:it.name||"Jewellery",url,price:it.price||0,qty:1});saveCart();add.textContent="✓ Added";setTimeout(()=>add.textContent="🛒 Add to Cart",1100);};
     actions.append(buy,add);card.append(actions);
    }
+   const empty=grid.querySelector(".empty");if(empty)empty.remove();
    grid.append(card);
   }
- }catch(e){console.error("Gallery load failed",e);if(type==="image")grid.innerHTML='<p class="empty">गैलरी लोड नहीं हो पाई। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।</p>';}
+ }catch(e){console.error("Gallery load failed",e);if(type==="image"&&!grid.querySelector(".product"))grid.innerHTML='<p class="empty">गैलरी लोड नहीं हो पाई। कृपया इंटरनेट और Firebase Rules जाँचें।</p>';}
 }
 if(cat==="jewellery"){
  document.getElementById("orderForm").addEventListener("submit",async e=>{
