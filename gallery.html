@@ -73,31 +73,25 @@ function showBuy(item){
 document.getElementById("closeModal").onclick=()=>document.getElementById("buyModal").classList.remove("open");
 async function load(type){
  try{
-  let assets=[];
+  let resources=[];
   if(cat==="jewellery"){
-   const snap=await getDocs(collection(db,"jewellery_prices"));
-   assets=snap.docs.map(d=>{const x=d.data();return {url:x.itemUrl,name:x.itemName||d.id,price:Number(x.price)||0,mediaType:/\\/video\\/upload\\//i.test(x.itemUrl||"")?"video":"image"};}).filter(x=>typeof x.url==="string"&&x.url.startsWith("https://res.cloudinary.com/ehga8tvw/"));
+   const response=await fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/"+cat+".json");
+   if(!response.ok)throw new Error("Cloudinary list HTTP "+response.status);
+   const data=await response.json();
+   for(const it of (data.resources||[])){
+    const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
+    let price=0,savedItemName="";
+    try{const priceSnap=await getDoc(doc(db,"jewellery_prices",encodeURIComponent(it.public_id)));if(priceSnap.exists()){price=Number(priceSnap.data().price)||0;savedItemName=priceSnap.data().itemName||"";}}catch(e){console.error("Price lookup failed",e);}
+    resources.push({url,mediaType:type,name:savedItemName||it.public_id.split("/").pop(),price});
+   }
   }else{
-   // Load both Firestore records and the original Cloudinary tagged list.
-   const results=await Promise.allSettled([
-    getDocs(collection(db,"radium_media")),
-    fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/"+cat+".json").then(async response=>{if(!response.ok)throw new Error("Cloudinary list HTTP "+response.status);return response.json();})
-   ]);
-   if(results[0].status==="fulfilled"){
-    assets=results[0].value.docs.map(d=>d.data()).filter(x=>x.category===cat&&x.mediaType===type&&typeof x.url==="string");
-   }
-   if(results[1].status==="fulfilled"){
-    for(const it of (results[1].value.resources||[])){
-     const url="https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format;
-     assets.push({url,mediaType:type,category:cat,fileName:it.public_id});
-    }
-   }
-   if(results.every(x=>x.status==="rejected"))throw new Error("Firestore और Cloudinary दोनों से सूची नहीं मिली");
-   const unique=new Map();for(const item of assets)if(item.url)unique.set(item.url,item);assets=[...unique.values()];
+   const response=await fetch("https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/list/"+cat+".json");
+   if(!response.ok)throw new Error("Cloudinary list HTTP "+response.status);
+   const data=await response.json();
+   resources=(data.resources||[]).map(it=>({url:"https://res.cloudinary.com/"+CLOUD_NAME+"/"+type+"/upload/v"+it.version+"/"+it.public_id+"."+it.format,mediaType:type}));
   }
-  const matching=assets.filter(x=>x.mediaType===type);
-  if(!matching.length && type==="image" && !grid.querySelector(".product")) grid.innerHTML='<p class="empty">इस कैटेगरी में अभी फोटो उपलब्ध नहीं है।</p>';
-  for(const it of matching){
+  if(!resources.length&&type==="image"&&!grid.querySelector(".product"))grid.innerHTML='<p class="empty">इस कैटेगरी में अभी फोटो उपलब्ध नहीं है।</p>';
+  for(const it of resources){
    const url=it.url;
    const card=document.createElement("article");card.className="product";
    const media=document.createElement(type==="video"?"video":"img");media.src=url;
@@ -115,7 +109,7 @@ async function load(type){
    const empty=grid.querySelector(".empty");if(empty)empty.remove();
    grid.append(card);
   }
- }catch(e){console.error("Gallery load failed",e);if(type==="image"&&!grid.querySelector(".product"))grid.innerHTML='<p class="empty">गैलरी लोड नहीं हो पाई। कृपया इंटरनेट और Firebase Rules जाँचें।</p>';}
+ }catch(e){console.error("Gallery load failed",e);if(type==="image"&&!grid.querySelector(".product"))grid.innerHTML='<p class="empty">Cloudinary से गैलरी लोड नहीं हो पाई।</p>';}
 }
 if(cat==="jewellery"){
  document.getElementById("orderForm").addEventListener("submit",async e=>{
