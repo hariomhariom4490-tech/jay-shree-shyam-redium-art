@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><a class="top-back" id="topBack" href="./index.html" aria-label="मुख्य होम पेज">←</a><h2 id="title"></h2><button class="cart-trigger" id="cartTrigger" type="button" aria-label="कार्ट खोलें">🛒 <span class="cart-count" id="cartCount">0</span></button></header>
-<div id="grid"></div>
+<a href="./refer.html" style="display:block;margin:12px auto;width:max-content;max-width:94%;padding:10px 18px;border:1px solid #f4bd43;border-radius:9px;color:#ffe3a0;text-decoration:none;font-weight:bold">🎁 Refer & Earn</a>\n<div id="grid"></div>
 <a class="home-btn" id="backCategory" href="./radium.html" role="button">← वापस जाएँ</a>
 <div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="cart-dialog"><h2>🛒 मेरा कार्ट</h2><div id="cartItems"></div><div class="cart-actions"><button class="cart-clear" id="cartClose" type="button">बंद करें</button><button class="cart-checkout" id="cartCheckout" type="button">ऑर्डर करें</button></div></div></div>\n<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
 <div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="dialog">
@@ -37,7 +37,7 @@ const firebaseConfig={
 };
 const db=getFirestore(initializeApp(firebaseConfig));
 const CLOUD_NAME="ehga8tvw";
-const cat=new URLSearchParams(location.search).get("cat")||"other";
+const params=new URLSearchParams(location.search);\nconst cat=params.get("cat")||"other";\nconst incomingReferral=(params.get("ref")||"").trim().toUpperCase();\nif(cat==="jewellery" && /^JSS[A-Z0-9]{6}$/.test(incomingReferral) && !localStorage.getItem("jss_referred_by")) localStorage.setItem("jss_referred_by",incomingReferral);
 const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
 document.getElementById("title").textContent=names[cat]||"Gallery";
 const backCategory=document.getElementById("backCategory");
@@ -106,7 +106,7 @@ if(cat==="jewellery"){
    const customerAddress=document.getElementById("customerAddress").value.trim();
    if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
    const orderItems=Array.isArray(selected)?selected:[selected];const total=orderItems.reduce((n,x)=>n+x.price*x.qty,0);
-   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",createdAt:serverTimestamp()};
+   const referralCode=localStorage.getItem("jss_referred_by")||"";\n   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📮 *पिनकोड:* ${customerPincode}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\n")}\n💰 *कुल कीमत:* ₹${total}\n🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\n")}\n\nमुझे ये आइटम चाहिए।`;
