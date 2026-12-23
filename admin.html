@@ -75,6 +75,12 @@
   <input id="csSearch" type="search" placeholder="सामान खोजें…" style="margin-top:12px">
   <div id="csList"><p class="small">स्टॉक लोड हो रहा है…</p></div>
  </section>
+ <section class="panel" id="downloadReportSection" style="margin-top:16px">
+  <b>📥 ऐप डाउनलोड रिपोर्ट</b>
+  <p class="small">यह GitHub पर APK डाउनलोड की संख्या दिखाएगा। यह अलग-अलग लोगों या मोबाइल में इंस्टॉल की संख्या नहीं है।</p>
+  <button id="loadDownloadReport" type="button">डाउनलोड रिपोर्ट देखें</button>
+  <div id="downloadReportResult" class="status" aria-live="polite"></div>
+ </section>
  <button id="logoutBtn" type="button">लॉगआउट</button>
 </section>
 <p class="small">अपलोड के बाद संबंधित गैलरी खोलकर फोटो और वीडियो देखें।</p>
@@ -110,6 +116,32 @@ $("forgotBtn").onclick=async()=>{
  catch(e){$("loginMsg").textContent="रीसेट लिंक नहीं भेजा जा सका। ईमेल जाँचें या Firebase Authentication में खाते की पुष्टि करें।";}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
+$("loadDownloadReport").onclick=async()=>{
+ const btn=$("loadDownloadReport"), out=$("downloadReportResult");
+ btn.disabled=true;btn.textContent="रिपोर्ट लोड हो रही है…";
+ out.textContent="GitHub से APK डाउनलोड की संख्या ली जा रही है…";
+ try{
+  const response=await fetch("https://api.github.com/repos/hariomhariom4490-tech/jay-shree-shyam-redium-art/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok)throw new Error("GitHub रिपोर्ट उपलब्ध नहीं है ("+response.status+")");
+  const release=await response.json();
+  const assets=Array.isArray(release.assets)?release.assets:[];
+  const apkAssets=assets.filter(a=>String(a.name||"").toLowerCase().endsWith(".apk"));
+  if(!apkAssets.length){out.textContent="इस रिलीज़ में APK फाइल नहीं मिली।";return;}
+  const total=apkAssets.reduce((sum,a)=>sum+(Number(a.download_count)||0),0);
+  out.replaceChildren();
+  const heading=document.createElement("p");heading.innerHTML="<b>रिलीज़:</b> "+String(release.name||release.tag_name||"Latest APK");out.append(heading);
+  for(const asset of apkAssets){
+   const p=document.createElement("p");p.style.margin="6px 0";
+   const b=document.createElement("b");b.textContent=asset.name+": ";
+   p.append(b,document.createTextNode((Number(asset.download_count)||0)+" डाउनलोड"));out.append(p);
+  }
+  const totalLine=document.createElement("p");totalLine.style.cssText="font-size:20px;font-weight:bold;color:#ffdb65";
+  totalLine.textContent="कुल APK डाउनलोड: "+total;out.append(totalLine);
+  const note=document.createElement("p");note.className="small";note.textContent="ध्यान दें: यह GitHub डाउनलोड काउंटर है; एक ही व्यक्ति के कई डाउनलोड गिने जा सकते हैं और APK शेयर करके इंस्टॉल करने वाले इसमें नहीं गिने जाते।";out.append(note);
+  if(release.html_url){const link=document.createElement("a");link.href=release.html_url;link.target="_blank";link.rel="noopener";link.textContent="GitHub रिलीज़ खोलें";link.style.color="#ffdc8c";out.append(link);}
+ }catch(e){out.textContent="रिपोर्ट नहीं खुली: "+e.message+"। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।";}
+ finally{btn.disabled=false;btn.textContent="डाउनलोड रिपोर्ट फिर देखें";}
+};
 onAuthStateChanged(auth,user=>{
  $("login").style.display=user?"none":"block";$("panel").style.display=user?"block":"none";
  if(stopOrders){stopOrders();stopOrders=null;}
