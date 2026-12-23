@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120900"><title>Refer & Earn रिपोर्ट | Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100803;color:#fff;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto;padding:15px}.back{color:#ffdc8c;text-decoration:none;display:inline-block;margin:0 0 14px}.top,.panel{border:1px solid #80551c;border-radius:16px;background:#1c1008;padding:16px;margin-bottom:14px}.top{text-align:center;background:linear-gradient(135deg,#482000,#100803);border-color:#d99b27}h1{font-size:23px;color:#ffdc82;margin:0 0 6px}.small{font-size:13px;color:#d6c5ae;line-height:1.5}.status{line-height:1.6;overflow-wrap:anywhere}button{width:100%;padding:13px;border:0;border-radius:10px;margin-top:12px;background:linear-gradient(90deg,#ffe17b,#d99016);color:#251200;font-size:16px;font-weight:bold}article{margin-top:10px;padding:12px;border:1px solid #80551c;border-radius:10px;background:#100803;line-height:1.6}.order{margin-top:8px;padding:9px;border-radius:8px;background:#2b190d}
+</style></head><body><main class="wrap">
+<a class="back" href="admin.html">← Admin Panel पर वापस जाएँ</a>
+<header class="top"><h1>🎁 Refer & Earn रिपोर्ट</h1><div class="small">रेफरल कोड और उनसे आए Jewellery ऑर्डर</div></header>
+<section class="panel" id="loading">Admin लॉगिन जाँचा जा रहा है…</section>
+<section class="panel" id="report" style="display:none"><p class="small">इनाम की पुष्टि ऑर्डर पूरा होने और भुगतान मिलने के बाद ही करें।</p><button id="reload" type="button">रेफरल सूची फिर से लोड करें</button><div id="list" class="status" aria-live="polite"></div></section>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDE58ame-7o4f5zy4xXrx9IOCc3j2ctSWU",authDomain:"jay-shree-shyam-redium-art.firebaseapp.com",projectId:"jay-shree-shyam-redium-art",storageBucket:"jay-shree-shyam-redium-art.firebasestorage.app",messagingSenderId:"1039368719741",appId:"1:1039368719741:web:d1530cb6cc67b19fd95014",measurementId:"G-J9LWRFPVT5"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+onAuthStateChanged(auth,user=>{if(!user){$("loading").textContent="Admin लॉगिन नहीं मिला। पहले Admin Panel में लॉगिन करें।";$("report").style.display="none";return;} $("loading").style.display="none";$("report").style.display="block";loadReport();});
+async function loadReport(){
+ const btn=$("reload"),host=$("list");btn.disabled=true;btn.textContent="लोड हो रहा है…";host.textContent="रेफरल और ऑर्डर लोड हो रहे हैं…";
+ try{
+  const results=await Promise.all([getDocs(collection(db,"referral_profiles")),getDocs(collection(db,"jewellery_orders"))]);
+  const profiles=results[0].docs.map(x=>({code:x.id,...x.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||"")),orders=results[1].docs.map(x=>x.data());host.replaceChildren();
+  if(!profiles.length){host.textContent="अभी कोई रेफरल कोड नहीं बना है।";return;}
+  const note=document.createElement("p");note.className="small";note.textContent="कुल "+profiles.length+" रेफरल कोड। पुराने JSS कोड भी शामिल हैं।";host.append(note);
+  for(const p of profiles){const matched=orders.filter(o=>o.referralCode===p.code),card=document.createElement("article");
+   const add=(k,v)=>{const row=document.createElement("div"),b=document.createElement("b");b.textContent=k+": ";row.append(b,document.createTextNode(String(v??"—")));card.append(row);};
+   add("रेफर करने वाला",p.name||"नाम उपलब्ध नहीं");add("रेफरल कोड",p.code);add("कुल ऑर्डर",matched.length);
+   if(!matched.length){const n=document.createElement("p");n.className="small";n.textContent="इस कोड से अभी कोई ऑर्डर नहीं आया।";card.append(n);}
+   for(const o of matched){const box=document.createElement("div");box.className="order";for(const pair of [["खरीदने वाला",o.name],["मोबाइल",o.phone],["सामान",o.itemName],["रकम","₹"+(Number(o.price)||0)],["ऑर्डर स्थिति",o.status||"New"]]){const line=document.createElement("div");line.textContent=pair[0]+": "+(pair[1]||"—");box.append(line);}card.append(box);}
+   host.append(card);
+  }
+ }catch(e){host.textContent="रेफरल सूची लोड नहीं हुई: "+e.message;}finally{btn.disabled=false;btn.textContent="रेफरल सूची फिर से लोड करें";}
+}
+$("reload").onclick=loadReport;
+</script></main></body></html>
