@@ -49,7 +49,8 @@
    <p class="small">एक बार में चुनी गई सभी फोटो/वीडियो पर यही नाम और रेट लागू होगा। अलग-अलग रेट के लिए अलग-अलग अपलोड करें।</p>
   </div>
  <hr style="border-color:#80551c;margin:22px 0"><b>पहले अपलोड की गई Jewellery फोटो एडिट करें</b><p class="small">पुरानी फोटो का नाम और रेट बदलकर Save करें।</p><button id="loadJewelleryBtn" type="button">पुरानी Jewellery फोटो दिखाएँ</button><div id="editJewelleryStatus" class="status" aria-live="polite"></div><div id="editJewelleryList"></div>
- <hr style="border-color:#80551c;margin:22px 0"><b>Imitation Jewellery — Customer Requests</b><p class="small">यहाँ ग्राहकों की Buy Now रिक्वेस्ट दिखाई देंगी।</p><div id="orders"><p class="status">ऑर्डर लोड हो रहे हैं…</p></div>\n <hr style="border-color:#80551c;margin:22px 0"><b>🎁 Refer & Earn — रेफरल सूची</b><p class="small">किस ग्राहक का कोड है और उस कोड से कितने Jewellery ऑर्डर आए, यहाँ देखें। इनाम की पुष्टि ऑर्डर पूरा होने और भुगतान मिलने के बाद ही करें।</p><button id="loadReferralsBtn" type="button">रेफरल सूची देखें</button><div id="referralsList" class="status"></div>
+ <hr style="border-color:#80551c;margin:22px 0"><b>Imitation Jewellery — Customer Requests</b><p class="small">यहाँ ग्राहकों की Buy Now रिक्वेस्ट दिखाई देंगी।</p><div id="orders"><p class="status">ऑर्डर लोड हो रहे हैं…</p></div>
+ <hr style="border-color:#80551c;margin:22px 0"><b>🎁 Refer & Earn — रेफरल सूची</b><p class="small">किस ग्राहक का कोड है और उस कोड से कितने Jewellery ऑर्डर आए, यहाँ देखें। इनाम की पुष्टि ऑर्डर पूरा होने और भुगतान मिलने के बाद ही करें।</p><button id="loadReferralsBtn" type="button">रेफरल सूची देखें</button><div id="referralsList" class="status"></div>
 
  </div>
 
@@ -223,7 +224,8 @@ $("uploadBtn").onclick=async()=>{
 
 $("showRadiumTab").onclick=()=>{$("radiumSection").style.display="block";$("jewellerySection").style.display="none";};
 $("showJewelleryTab").onclick=()=>{window.location.href="jewellery-shop.html";};
-$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};\n$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};
+$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};
+$("showReferralTab").onclick=()=>{$("radiumSection").style.display="none";$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("loadReferralsBtn").click();$("referralsList").scrollIntoView({behavior:"smooth",block:"start"});};
 $("jewelFiles").addEventListener("change",()=>{
  const files=[...$("jewelFiles").files];$("jewelPreview").replaceChildren();
  for(const f of files){const url=URL.createObjectURL(f);const el=document.createElement(f.type.startsWith("video/")?"video":"img");el.src=url;el.style.cssText="width:100%;height:95px;object-fit:cover;border-radius:8px;background:#000";if(el.tagName==="VIDEO")el.controls=true;$("jewelPreview").append(el)}
