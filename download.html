@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120900"><title>ऐप डाउनलोड करें</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100803;color:#fff;font-family:Arial,sans-serif}.wrap{max-width:520px;margin:auto;padding:20px}.card{margin-top:35px;padding:22px;border:1px solid #d99b27;border-radius:18px;background:#211208;text-align:center}h1{color:#ffdc82;font-size:27px}p{color:#f6dfb3;line-height:1.6}.btn{display:block;width:100%;padding:15px;margin-top:15px;border:0;border-radius:10px;background:#f4bd43;color:#261300;font-weight:bold;font-size:17px;text-decoration:none}.secondary{background:#fff0cc}.small{font-size:13px;color:#cbb99d}
+</style></head><body><main class="wrap"><section class="card"><h1>जय श्री श्याम 🙏</h1><p>आपको Jewellery देखने और ऑर्डर करने के लिए आमंत्रित किया गया है। पहले हमारा ऐप डाउनलोड करें।</p><a class="btn" href="https://github.com/hariomhariom4490-tech/jay-shree-shyam-redium-art/releases/download/customer-apk/app-release.apk">📲 ऐप डाउनलोड करें</a><p class="small">डाउनलोड के बाद Android फोन में APK खोलकर इंस्टॉल करें।</p><a id="shop" class="btn secondary" href="#">रेफरल के साथ Jewellery देखें</a><p class="small">आपका रेफरल कोड इस लिंक के साथ सुरक्षित रखा गया है।</p></section></main>
+<script>
+const ref=(new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase();
+const valid=/^(JSS[A-Z0-9]{6}|[A-Z0-9]{1,12}[0-9]{3})$/.test(ref);
+if(valid){localStorage.setItem("jss_referred_by",ref);}
+document.getElementById("shop").href="./gallery.html?cat=jewellery"+(valid?"&ref="+encodeURIComponent(ref):"");
+</script></body></html>
