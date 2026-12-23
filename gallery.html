@@ -13,7 +13,8 @@
 <a href="./refer.html" style="display:block;margin:12px auto;width:max-content;max-width:94%;padding:10px 18px;border:1px solid #f4bd43;border-radius:9px;color:#ffe3a0;text-decoration:none;font-weight:bold">🎁 Refer & Earn</a>
 <div id="grid"></div>
 <a class="home-btn" id="backCategory" href="./radium.html" role="button">← वापस जाएँ</a>
-<div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="cart-dialog"><h2>🛒 मेरा कार्ट</h2><div id="cartItems"></div><div class="cart-actions"><button class="cart-clear" id="cartClose" type="button">बंद करें</button><button class="cart-checkout" id="cartCheckout" type="button">ऑर्डर करें</button></div></div></div>\n<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
+<div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="cart-dialog"><h2>🛒 मेरा कार्ट</h2><div id="cartItems"></div><div class="cart-actions"><button class="cart-clear" id="cartClose" type="button">बंद करें</button><button class="cart-checkout" id="cartCheckout" type="button">ऑर्डर करें</button></div></div></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="viewer-inner"><button class="viewer-close" id="viewerClose" type="button">✕ बंद करें</button><img class="viewer-media" id="viewerImage" alt="बड़ी फोटो"></div></div>
 <div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="dialog">
 <h2 id="formTitle">Buy Now — Customer Details</h2><p id="selectedItem"></p>
 <form id="orderForm">
@@ -126,8 +127,21 @@ if(cat==="jewellery"){
    const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
-   const referralLine=referralCode?`🎁 *रेफरल कोड:* ${referralCode}\\n`:"";
-   const message=`🛍️ *नया Jewellery Order*\\n\\n👤 *नाम:* ${customerName}\\n📱 *मोबाइल:* ${customerPhone}\\n📮 *पिनकोड:* ${customerPincode}\\n📍 *पता:* ${customerAddress}\\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\\\n")}\\n💰 *कुल कीमत:* ₹${total}\\n${referralLine}🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\\\n")}\\n\\nमुझे ये आइटम चाहिए।`;
+   const referralLine=referralCode?`🎁 *रेफरल कोड:* ${referralCode}\
+`:"";
+   const message=`🛍️ *नया Jewellery Order*\
+\
+👤 *नाम:* ${customerName}\
+📱 *मोबाइल:* ${customerPhone}\
+📮 *पिनकोड:* ${customerPincode}\
+📍 *पता:* ${customerAddress}\
+💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\\
+")}\
+💰 *कुल कीमत:* ₹${total}\
+${referralLine}🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\\
+")}\
+\
+मुझे ये आइटम चाहिए।`;
    document.getElementById("orderForm").reset();selected=null;cart=[];saveCart();
    const whatsappUrl=new URL("https://api.whatsapp.com/send");
    whatsappUrl.searchParams.set("phone","918269170063");
