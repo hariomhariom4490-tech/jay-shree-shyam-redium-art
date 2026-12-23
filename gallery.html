@@ -19,7 +19,7 @@
 <label for="customerName">Full Name</label><input id="customerName" maxlength="80" required autocomplete="name">
 <label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9+() -]{8,18}" maxlength="18" required autocomplete="tel">
 <label for="customerPincode">पिनकोड (6 अंक)</label><input id="customerPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="postal-code" placeholder="जैसे 457772">
-<label for="customerAddress">पूरा पता (मकान नंबर, गली, गाँव/शहर)</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address" placeholder="अपना पूरा डिलीवरी पता लिखें"></textarea>
+<label for="customerReferral">रेफरल कोड (अगर किसी दोस्त ने भेजा है)</label><input id="customerReferral" type="text" maxlength="9" pattern="JSS[A-Za-z0-9]{6}" placeholder="जैसे JSSABC123" autocomplete="off">\n<label for="customerAddress">पूरा पता (मकान नंबर, गली, गाँव/शहर)</label><textarea id="customerAddress" rows="3" maxlength="400" required autocomplete="street-address" placeholder="अपना पूरा डिलीवरी पता लिखें"></textarea>
 <button class="submit" id="submitOrder" type="submit">Submit Request</button>
 </form><p id="status" aria-live="polite"></p><button class="cancel" id="closeModal" type="button">Close</button>
 </div></div>
@@ -106,7 +106,7 @@ if(cat==="jewellery"){
    const customerAddress=document.getElementById("customerAddress").value.trim();
    if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
    const orderItems=Array.isArray(selected)?selected:[selected];const total=orderItems.reduce((n,x)=>n+x.price*x.qty,0);
-   const referralCode=localStorage.getItem("jss_referred_by")||"";\n   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
+   const referralCode=(document.getElementById("customerReferral").value.trim().toUpperCase()||localStorage.getItem("jss_referred_by")||"");\n   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const message=`🛍️ *नया Jewellery Order*\n\n👤 *नाम:* ${customerName}\n📱 *मोबाइल:* ${customerPhone}\n📮 *पिनकोड:* ${customerPincode}\n📍 *पता:* ${customerAddress}\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\n")}\n💰 *कुल कीमत:* ₹${total}\n🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\n")}\n\nमुझे ये आइटम चाहिए।`;
