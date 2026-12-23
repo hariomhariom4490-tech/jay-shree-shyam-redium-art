@@ -32,7 +32,7 @@ service cloud.firestore {
     match /jewellery_orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll(['name','phone','address','itemName','itemUrl','price','status','createdAt']) &&
-        request.resource.data.keys().hasOnly(['name','phone','pincode','address','itemName','items','itemUrl','price','status','referralCode','referralRewardEligible','createdAt']) &&
+        request.resource.data.keys().hasOnly(['name','phone','pincode','address','itemName','items','itemUrl','price','status','referralCode','createdAt']) &&
         request.resource.data.name is string && request.resource.data.name.size() > 0 &&
         request.resource.data.phone is string && request.resource.data.phone.size() >= 8 &&
         request.resource.data.address is string && request.resource.data.address.size() > 0 &&
