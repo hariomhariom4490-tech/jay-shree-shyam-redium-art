@@ -42,7 +42,7 @@ const CLOUD_NAME="ehga8tvw";
 const params=new URLSearchParams(location.search);
 const cat=params.get("cat")||"other";
 const incomingReferral=(params.get("ref")||"").trim().toUpperCase();
-if(cat==="jewellery" && /^JSS[A-Z0-9]{6}$/.test(incomingReferral) && !localStorage.getItem("jss_referred_by")) localStorage.setItem("jss_referred_by",incomingReferral);
+if(cat==="jewellery" && /^(JSS[A-Z0-9]{6}|[A-Z0-9]{1,12}[0-9]{3})$/.test(incomingReferral) && !localStorage.getItem("jss_referred_by")) localStorage.setItem("jss_referred_by",incomingReferral);
 const names={car:"Car Radium Sticker",bike:"Bike Radium Sticker",other:"Other Radium Sticker",jewellery:"Imitation Jewellery"};
 document.getElementById("title").textContent=names[cat]||"Gallery";
 const backCategory=document.getElementById("backCategory");
