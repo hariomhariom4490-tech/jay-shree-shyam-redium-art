@@ -13,16 +13,30 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == 'pmBk4e0EtpMy6yfq301V8yPpAFJ2' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
+    match /referral_profiles/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if code.matches('JSS[A-Z0-9]{6}') &&
+        request.resource.data.keys().hasOnly(['name','code','createdAt']) &&
+        request.resource.data.keys().hasAll(['name','code','createdAt']) &&
+        request.resource.data.code == code &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 60;
+      allow update, delete: if isAdmin();
+    }
     match /jewellery_orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll(['name','phone','address','itemName','itemUrl','price','status','createdAt']) &&
-        request.resource.data.keys().hasOnly(['name','phone','address','itemName','itemUrl','price','status','createdAt']) &&
+        request.resource.data.keys().hasOnly(['name','phone','pincode','address','itemName','items','itemUrl','price','status','referralCode','createdAt']) &&
         request.resource.data.name is string && request.resource.data.name.size() > 0 &&
         request.resource.data.phone is string && request.resource.data.phone.size() >= 8 &&
         request.resource.data.address is string && request.resource.data.address.size() > 0 &&
         request.resource.data.itemName is string && request.resource.data.itemUrl is string &&
         request.resource.data.price is number && request.resource.data.price >= 0 &&
-        request.resource.data.status == 'New';
+        request.resource.data.status == 'New' &&
+        (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' ||
+          (request.resource.data.referralCode is string && exists(/databases/$(database)/documents/referral_profiles/$(request.resource.data.referralCode))));
       allow read, update, delete: if isAdmin();
     }
   }
