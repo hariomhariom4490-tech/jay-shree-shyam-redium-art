@@ -198,7 +198,7 @@ $("loadJewelleryBtn").onclick=async()=>{
  finally{btn.disabled=false;btn.textContent="पुरानी Jewellery फोटो दिखाएँ"}
 };
 $("showRadiumTab").onclick=()=>{window.location.href="radium-admin.html";};
-$("showJewelleryTab").onclick=()=>{$("jewellerySection").style.display="block";$("cosmeticAdminSection").style.display="none";$("jewellerySection").scrollIntoView({behavior:"smooth",block:"start"});};
+$("showJewelleryTab").onclick=()=>{window.location.href="jewellery-shop.html";};
 $("showReferralTab").onclick=()=>{window.location.href="referrals.html";};
 $("jewelFiles").addEventListener("change",()=>{
  const files=[...$("jewelFiles").files];$("jewelPreview").replaceChildren();
