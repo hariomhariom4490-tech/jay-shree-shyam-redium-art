@@ -15,8 +15,8 @@
 <section class="panel" id="login">
  <b>Admin लॉगिन</b>
  <label for="email">ईमेल</label><input id="email" type="email" placeholder="अपना Admin ईमेल" autocomplete="username">
- <label for="pass">पासवर्ड</label><input id="pass" type="text" placeholder="पासवर्ड" autocomplete="current-password">
- <button id="loginBtn">लॉगिन करें</button><button id="forgotBtn" type="button" style="margin-top:9px;background:linear-gradient(90deg,#ffe9bd,#e6b98e)">पासवर्ड भूल गए? रीसेट लिंक भेजें</button><p class="status" id="loginMsg" aria-live="polite"></p>
+ <label for="pass">पासवर्ड</label><input id="pass" type="password" placeholder="पासवर्ड" autocomplete="current-password">
+ <button id="loginBtn" type="button">लॉगिन करें</button><button id="forgotBtn" type="button" style="margin-top:9px;background:linear-gradient(90deg,#ffe9bd,#e6b98e)">पासवर्ड भूल गए? रीसेट लिंक भेजें</button><p class="status" id="loginMsg" aria-live="polite"></p>
 </section>
 <section class="panel" id="panel" style="display:none">
  <div id="orderNotice" class="notice" role="status" aria-live="polite"><strong>🔔 नया ऑर्डर नोटिफिकेशन</strong><div class="count" id="orderCount">0 बाकी ऑर्डर</div><div id="orderLatest">अभी कोई नया ऑर्डर नहीं है।</div></div>
@@ -104,7 +104,7 @@ const $=id=>document.getElementById(id);
 $("loginBtn").onclick=async()=>{
  $("loginMsg").textContent="लॉगिन हो रहा है…";
  try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);$("loginMsg").textContent=""}
- catch(e){$("loginMsg").textContent="लॉगिन नहीं हुआ। ईमेल और पासवर्ड जाँचें।"}
+ catch(e){$("loginMsg").textContent="लॉगिन त्रुटि: "+(e.code||e.message||"कृपया ईमेल और पासवर्ड जाँचें।")}
 };
 $("forgotBtn").onclick=async()=>{
  const email=$("email").value.trim();
