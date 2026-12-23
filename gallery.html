@@ -124,7 +124,7 @@ if(cat==="jewellery"){
    if(!/^[0-9]{6}$/.test(customerPincode)){document.getElementById("status").textContent="कृपया 6 अंकों का सही पिनकोड डालें।";button.disabled=false;button.textContent="Submit Request";return;}
    const orderItems=Array.isArray(selected)?selected:[selected];const total=orderItems.reduce((n,x)=>n+x.price*x.qty,0);
    const referralCode=(document.getElementById("customerReferral").value.trim().toUpperCase()||localStorage.getItem("jss_referred_by")||"");
-   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,referralRewardEligible:Boolean(referralCode && total>1000),createdAt:serverTimestamp()};
+   const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
    const referralLine=referralCode?`🎁 *रेफरल कोड:* ${referralCode}\
