@@ -99,7 +99,6 @@ const firebaseConfig = {
 const CLOUD_NAME="ehga8tvw", UPLOAD_PRESET="redium app";
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 // Admin login ko browser ke local storage me persist rakhein, taaki page dobara kholne par login na maange.
-await setPersistence(auth,browserLocalPersistence);
 let stopOrders=null;
 const $=id=>document.getElementById(id);
 $("loginBtn").onclick=async()=>{
