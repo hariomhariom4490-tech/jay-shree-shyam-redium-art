@@ -116,7 +116,8 @@ if(cat==="jewellery"){
    const orderItem={name:customerName,phone:customerPhone,pincode:customerPincode,address:customerAddress,itemName:orderItems.map(x=>x.name+" × "+x.qty).join(", "),items:orderItems,itemUrl:orderItems[0].url,price:total,status:"New",referralCode,createdAt:serverTimestamp()};
    await addDoc(collection(db,"jewellery_orders"),orderItem);
    document.getElementById("status").textContent="Request saved. Opening WhatsApp…";
-   const referralLine=referralCode?`🎁 *रेफरल कोड:* ${referralCode}\\n`:"";\n   const message=`🛍️ *नया Jewellery Order*\\n\\n👤 *नाम:* ${customerName}\\n📱 *मोबाइल:* ${customerPhone}\\n📮 *पिनकोड:* ${customerPincode}\\n📍 *पता:* ${customerAddress}\\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\\\n")}\\n💰 *कुल कीमत:* ₹${total}\\n${referralLine}🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\\\n")}\\n\\nमुझे ये आइटम चाहिए।`;
+   const referralLine=referralCode?`🎁 *रेफरल कोड:* ${referralCode}\\n`:"";
+   const message=`🛍️ *नया Jewellery Order*\\n\\n👤 *नाम:* ${customerName}\\n📱 *मोबाइल:* ${customerPhone}\\n📮 *पिनकोड:* ${customerPincode}\\n📍 *पता:* ${customerAddress}\\n💎 *आइटम:* ${orderItems.map(x=>x.name+" × "+x.qty+" (₹"+(x.price*x.qty)+")").join("\\\\n")}\\n💰 *कुल कीमत:* ₹${total}\\n${referralLine}🖼️ *फोटो:* ${orderItems.map(x=>x.url).join("\\\\n")}\\n\\nमुझे ये आइटम चाहिए।`;
    document.getElementById("orderForm").reset();selected=null;cart=[];saveCart();
    const whatsappUrl=new URL("https://api.whatsapp.com/send");
    whatsappUrl.searchParams.set("phone","918269170063");
