@@ -5,6 +5,10 @@ service cloud.firestore {
       return request.auth != null &&
         request.auth.uid == '0lOQdSySJVPxeIfb5MyAfkejkhG2';
     }
+    match /radium_media/{mediaId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
     match /jewellery_prices/{productId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
