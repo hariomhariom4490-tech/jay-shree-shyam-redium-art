@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -55,6 +56,13 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
+            addJavascriptInterface(object {
+                @JavascriptInterface
+                fun getVersionCode(): Int {
+                    @Suppress("DEPRECATION")
+                    return packageManager.getPackageInfo(packageName, 0).versionCode
+                }
+            }, "AndroidApp")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
                     val uri = request?.url ?: return false
