@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#160900">
 <title>एकादशी सूची 2027 | जय श्री श्याम</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100700;color:#fff4d4;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto;min-height:100vh;padding:16px;background:radial-gradient(ellipse at top,#633000,#180900 58%,#080402)}header{text-align:center;padding:18px 8px;border:2px solid #e8b53e;border-radius:16px;background:linear-gradient(120deg,#351400,#160800);box-shadow:0 0 14px #b87919}h1{margin:0;color:#ffdc70;font-size:27px}header p{margin:8px 0 0;color:#ffe9b1}.next{margin:16px 0;padding:13px;border:1px solid #d99d32;border-radius:12px;background:#291407;color:#ffe7aa;text-align:center}.list{display:grid;gap:9px;margin-top:14px}.entry{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #87591f;border-radius:11px;background:linear-gradient(100deg,#241006,#160a04)}.date{min-width:88px;text-align:center;border-radius:9px;padding:9px 5px;background:#5c2c08;color:#ffdf77;font-weight:bold}.date strong{display:block;font-size:21px}.info{min-width:0}.name{font-weight:bold;color:#fff0c5;font-size:16px}.day{font-size:13px;color:#e8c78e;margin-top:5px}.paksha{display:inline-block;margin:5px 0 0 5px;padding:3px 8px;border:1px solid #c28a36;border-radius:20px;background:#3a1b08;color:#ffdf8b;font-size:11px;font-weight:bold}.note{font-size:12px;line-height:1.5;color:#d9c5a4;margin:16px 3px}.back{display:block;margin:18px auto 5px;padding:12px;text-align:center;text-decoration:none;border:2px solid #ffc72d;border-radius:12px;background:linear-gradient(90deg,#8b3100,#ffcf42,#8b3100);color:#351400;font-weight:bold}.foot{text-align:center;color:#e7bd66;font-size:12px;margin-top:14px}
+*{box-sizing:border-box}body{margin:0;background:#100700;color:#fff4d4;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto;min-height:100vh;padding:16px;background:radial-gradient(ellipse at top,#633000,#180900 58%,#080402)}header{text-align:center;padding:18px 8px;border:2px solid #e8b53e;border-radius:16px;background:linear-gradient(120deg,#351400,#160800);box-shadow:0 0 14px #b87919}h1{margin:0;color:#ffdc70;font-size:27px}header p{margin:8px 0 0;color:#ffe9b1}.next{margin:16px 0;padding:13px;border:1px solid #d99d32;border-radius:12px;background:#291407;color:#ffe7aa;text-align:center}.list{display:grid;gap:9px;margin-top:14px}.entry{cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #87591f;border-radius:11px;background:linear-gradient(100deg,#241006,#160a04)}.date{min-width:88px;text-align:center;border-radius:9px;padding:9px 5px;background:#5c2c08;color:#ffdf77;font-weight:bold}.date strong{display:block;font-size:21px}.info{min-width:0}.name{font-weight:bold;color:#fff0c5;font-size:16px}.day{font-size:13px;color:#e8c78e;margin-top:5px}.paksha{display:inline-block;margin:5px 0 0 5px;padding:3px 8px;border:1px solid #c28a36;border-radius:20px;background:#3a1b08;color:#ffdf8b;font-size:11px;font-weight:bold}.note{font-size:12px;line-height:1.5;color:#d9c5a4;margin:16px 3px}.back{display:block;margin:18px auto 5px;padding:12px;text-align:center;text-decoration:none;border:2px solid #ffc72d;border-radius:12px;background:linear-gradient(90deg,#8b3100,#ffcf42,#8b3100);color:#351400;font-weight:bold}.foot{text-align:center;color:#e7bd66;font-size:12px;margin-top:14px}
 </style>
 </head>
 <body><main class="wrap">
@@ -42,4 +42,16 @@
 <p class="note">नोट: यह सूची मध्य प्रदेश के आसपास प्रचलित स्मार्त पंचांग की तारीखों के आधार पर है। कुछ एकादशी में वैष्णव/इस्कॉन परंपरा के अनुसार व्रत एक दिन अलग हो सकता है। तिथि मानने से पहले अपने स्थानीय पंचांग या मंदिर से तारीख की पुष्टि कर लें।</p>
 <a class="back" href="./index.html">← मुख्य पेज पर वापस जाएँ</a>
 <div class="foot">॥ जय श्री श्याम ॥ 🦚</div>
-</main></body></html>
+</main>
+<script>
+document.querySelectorAll('.entry').forEach(card=>{
+ const name=card.querySelector('.name')?.textContent?.trim();
+ if(!name)return;
+ card.setAttribute('role','link');
+ card.setAttribute('tabindex','0');
+ card.setAttribute('aria-label',name+' की व्रत विधि और कथा पढ़ें');
+ const go=()=>{location.href='./ekadashi-katha.html?name='+encodeURIComponent(name)};
+ card.addEventListener('click',go);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+</script></body></html>
